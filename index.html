@@ -69,8 +69,8 @@ button:hover{opacity:.9}
   
 input,select,textarea{  
 width:100%;  
-background:#0b2740;  
-color:white;  
+background:#ffffff;
+color:#000000;
 border:1px solid #397ca5;  
 border-radius:5px;  
 padding:7px;  
@@ -689,8 +689,8 @@ white-space:nowrap
   
 .signatures{  
 display:grid;  
-grid-template-columns:repeat(3,1fr);  
-gap:25px;  
+grid-template-columns:repeat(4,1fr);
+gap:12px;  
 margin-top:25px;  
 font-size:10px;  
 font-weight:700;  
@@ -910,6 +910,202 @@ margin-top:20px!important
 font-weight:900!important  
 }  
 }  
+.accessory-row{
+  grid-template-columns: 30px minmax(150px, 1fr) 60px 100px 90px 30px !important;
+}
+.accessoryDescription{
+  width: 100% !important;
+  min-width: 120px !important;
+  display: block !important;
+  pointer-events: auto !important;
+  opacity: 1 !important;
+}
+.accessory-row > *{
+  min-width: 0;
+}
+.accessory-head{
+  grid-template-columns: 30px minmax(150px, 1fr) 60px 100px 90px 30px !important;
+}
+.accessory-head > *{
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* FIX HALISI - ACCESSORY BOX */
+.accessory-box{
+width:100% !important;
+max-width:100% !important;
+box-sizing:border-box !important;
+overflow:hidden !important;
+padding:6px !important;
+margin:0 !important;
+}
+
+.accessory-head,.accessory-row{
+display:grid !important;
+grid-template-columns:28px 1fr 38px 68px 72px 22px !important;
+gap:4px !important;
+width:100% !important;
+box-sizing:border-box !important;
+}
+
+.accessory-head > *, .accessory-row > *{
+min-width:0 !important;
+overflow:hidden !important;
+white-space:nowrap !important;
+text-overflow:ellipsis !important;
+}
+
+.acc-input, .acc-line{
+width:100% !important;
+max-width:100% !important;
+box-sizing:border-box !important;
+font-size:10px !important;
+}
+/* BOX LA NJE KAMA KWENYE PICHA - FINAL 3 */
+.accessory-box{
+border:1px solid rgba(255,255,255,.30) !important;
+border-radius:14px !important;
+background:rgba(255,255,255,.04) !important;
+padding:12px 8px !important;
+margin-top:8px !important;
+box-shadow:0 2px 10px rgba(0,0,0,.20) !important;
+overflow:hidden !important;
+}
+
+.accessory-head{
+background:rgba(255,255,255,.08) !important;
+border-radius:8px !important;
+padding:8px 4px !important;
+margin-bottom:6px !important;
+border-bottom:none !important;
+}
+
+.accessory-row{
+background:rgba(0,0,0,.15) !important;
+border-radius:8px !important;
+padding:6px 4px !important;
+margin-bottom:6px !important;
+border-bottom:none !important;
+}
+
+/* ACCESSORIES - FOUR BLUE HORIZONTAL BUTTONS */
+
+.accessory-head {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+    margin: 12px 0 !important;
+    align-items: stretch !important;
+}
+
+/* Hide S/N and REMOVE headings */
+.accessory-head > div:first-child,
+.accessory-head > div:last-child {
+    display: none !important;
+}
+
+/* Blue button appearance */
+.accessory-head > div {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+
+    background: #0878F9 !important;
+    color: #FFFFFF !important;
+
+    min-width: 0 !important;
+    min-height: 120px !important;
+    padding: 15px 5px !important;
+
+    border: none !important;
+    border-radius: 22px !important;
+
+    font-size: 17px !important;
+    font-weight: 800 !important;
+    line-height: 1.35 !important;
+    box-sizing: border-box !important;
+}
+
+/* Keep headings readable */
+.accessory-head > div:nth-child(2),
+.accessory-head > div:nth-child(4) {
+    overflow-wrap: anywhere;
+}
+
+
+/* ===== ACCESSORIES FOUR BLUE HORIZONTAL HEADERS ===== */
+
+.accessory-box {
+    width: 100% !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+}
+
+/* Four equal columns */
+.accessory-head {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+
+    padding: 0 !important;
+    margin: 12px 0 !important;
+    background: transparent !important;
+    box-sizing: border-box !important;
+}
+
+/* Hide S/N and empty REMOVE heading */
+.accessory-head > div:first-child,
+.accessory-head > div:last-child {
+    display: none !important;
+}
+
+/* Blue button design */
+.accessory-head > div:nth-child(2),
+.accessory-head > div:nth-child(3),
+.accessory-head > div:nth-child(4),
+.accessory-head > div:nth-child(5) {
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 105px !important;
+    min-height: 105px !important;
+
+    padding: 8px 4px !important;
+    margin: 0 !important;
+
+    background: #0878F9 !important;
+    color: #FFFFFF !important;
+
+    border: none !important;
+    border-radius: 18px !important;
+
+    font-size: clamp(10px, 3vw, 15px) !important;
+    font-weight: 800 !important;
+    line-height: 1.3 !important;
+
+    text-align: center !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+}
+
+
 </style>  </head>  <body>  <div class="container">  <div class="card header">  <div>  
 <h1>JAVA GLASS LTD</h1>  
 <small>Glass Order & Proforma Invoice System</small>  
@@ -941,7 +1137,7 @@ JAVA GLASS LTD - Glass Order & Proforma Invoice System by fidmantz<br>
 <label>INVOICE NO</label>  
 <input id="invoiceNo">  
 </div>  <div>  
-<label>CUSTOMER PHONE</label>  <div class="phone-group">  <select id="countryCode"  
+<label>VRN</label>  <div class="phone-group">  <select id="countryCode"  
 class="phone-country"  
 onchange="updatePhonePreview()"></select>
 
@@ -1035,15 +1231,29 @@ placeholder="Phone number">
 <strong>SUBTOTAL</strong>  
 <strong id="orderSubtotal">0.00</strong>  
 </div>  <div class="summary-row">  
-<strong>VAT</strong>  
+<strong id="orderVatLabel">VAT</strong>  
 <strong id="orderVAT">0.00</strong>  
 </div>  <div class="summary-row">  
 <strong>DISCOUNT</strong>  
 <strong id="orderDiscount">0.00</strong>  
 </div>  <div class="summary-row">
 <strong>GRAND TOTAL</strong>
+
 <strong id="orderGrandTotal" contenteditable="true">0.00</strong>
-</div>  </div>  </div>  <div class="accessory-box">  <strong>ACCESSORIES</strong>
+</div>  </div>  </div>  <!-- HATUA 2 - DISCOUNT KWENYE ORDER -->
+<div id="discountControlBox" style="margin:10px 0; padding:10px; border:1px solid #f59342; border-radius:7px; background:#fff; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+  <strong style="font-size:12px; color:#000;">DISCOUNT:</strong>
+  <select id="discountTypeOrder" style="padding:8px; border-radius:6px; color:#000;">
+    <option value="percent">% - Percentage</option>
+    <option value="amount">TZS - Kiwango</option>
+  </select>
+  <input type="number" id="discountInputOrder" placeholder="0" min="0" style="padding:8px; width:110px; border-radius:6px; color:#000;">
+  <span id="discountNoteOrder" style="font-size:11px; color:#666;"></span>
+</div><div style="display:flex;align-items:center;gap:8px;background:#0b2942;border:1px solid #20b66b;border-radius:7px;padding:8px;margin-top:10px"><input type="checkbox" id="glassOnlyMode" style="width:20px;height:20px;accent-color:#20b66b"><label for="glassOnlyMode" style="margin:0;font-size:12px;color:#fff">💎 GLASS ONLY INVOICE - ON = Invoice ya Glass tu (bila Accessories)</label></div><div style="display:flex;align-items:center;gap:8px;background:#0b2942;border:1px solid #f59342;border-radius:7px;padding:8px;margin-top:10px">
+  <input type="checkbox" id="accessoryOnlyMode" style="width:20px;height:20px;accent-color:#f59342" onchange="onAccessoryOnlyToggle()">
+
+  <label for="accessoryOnlyMode" style="margin:0;font-size:12px">🔧 ACCESSORIES ONLY INVOICE - ON = Invoice ya Accessories tu (bila Glass)</label>
+</div><div id="discountAccessoryBox" style="margin:10px 0;padding:10px;border:1px solid #f59342;border-radius:7px;background:#fff;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><strong style="font-size:12px;color:#000">DISCOUNT ACCESSORIES:</strong><select id="discountTypeAcc" style="padding:8px;border-radius:6px;color:#000"><option value="percent">% - Percentage</option><option value="amount">TZS - Kiwango</option></select><input type="number" id="discountInputAcc" placeholder="0" min="0" style="padding:8px;width:110px;border-radius:6px;color:#000"></div><div class="accessory-box">  <strong>ACCESSORIES</strong>
 
 <div class="small-note">  
 Choose an accessory from the catalogue or type any new accessory name.  
@@ -1060,10 +1270,10 @@ The description remains fully editable.
 </button>  <div class="summary-box accessory-summary">  <div class="summary"><div class="summary-row">
 <strong>SUBTOTAL</strong>
 <strong id="accessorySubtotal" contenteditable="true" style="background:transparent;color:#fff;padding:2px 6px;border:1px dashed rgba(255,255,255,0.6);border-radius:4px;outline:none;min-width:70px;display:inline-block;">0.00</strong>
-</div>  </div>  </div>  </div>  <div class="summary-box" style="margin-top:10px;">
+</div>  </div>  </div>  </div> <div class="summary-row"><strong>VAT</strong><strong id="accessoryVAT">0.00</strong></div> <div class="summary-box" style="margin-top:10px;">
 <div class="summary">
 <div class="summary-row" style="background:#000;color:#fff;padding:14px 16px;">
-<strong>TOTAL PAYABLE AMOUNT</strong>
+<strong>GRAND TOTAL</strong>
 <strong id="totalPayableAmount">0.00</strong>
 </div>
 </div>
@@ -1090,22 +1300,20 @@ ADD: PLOT 3 MANDELA ROAD, DAR ES SALAAM TANZANIA
 TEL : 255 610 100 385  
 </div>  <div class="invoice-heading">  
 <h2>PROFORMA INVOICE</h2>  
-</div>  <div class="invoice-info">  <div class="invoice-box">  <div>  
-<strong>NAME:</strong>  
-<span id="iName"></span>  
-</div>  <div>  
+</div>  <div class="invoice-info">  <div class="invoice-box"><div style="display:flex; justify-content:space-between; gap:12px;">
+<span><strong>NAME:</strong> <span id="iName"></span></span>
+<span style="white-space:nowrap;"><strong>CUSTOMER ID:</strong> <span id="iCustomerID"></span></span>
+</div><div>  
 <strong>ADDRESS:</strong>  
 <span id="iAddress"></span>  
 </div>  <div>  
 <strong>TIN:</strong>  
 <span id="iCustomerTIN"></span>  
 </div>  <div>  
-<strong>PHONE:</strong>  
+<strong>VRN:</strong>  
 <span id="iPhone"></span>  
-</div>  <div>  
-<strong>CUSTOMER ID:</strong>  
-<span id="iCustomerID"></span>  
-</div>  </div>  <div class="invoice-box">  <div>  
+</div>
+</div>  <div class="invoice-box">  <div>  
 <strong>INVOICE NO:</strong>  
 <span id="iInvoiceNo"></span>  
 </div>  <div>  
@@ -1159,13 +1367,17 @@ working days
 <div class="signature-line"></div>  
 SELLER
 <div id="invSeller" style="font-weight:bold;min-height:18px;"></div>  
+</div> <div>
+<div class="signature-line"></div>
+CHECKED BY
+<div style="font-weight:bold;min-height:18px;"></div>
 </div>  <div>  
 <div class="signature-line"></div>  
-CHECKED BY
+MANAGER
 <div id="invManager" style="font-weight:bold;min-height:18px;"></div>
 </div>  <div>  
 <div class="signature-line"></div>  
-CUSTOMER  
+CUSTOMER NAME  
 <div id="invCustomer" style="font-weight:bold;min-height:18px;"></div>
 </div>  </div>  </div>
 
@@ -1501,7 +1713,18 @@ onclick="recoverPassword()">
 RESET PASSWORD
 </button>
 
-</div>  </div>  <div id="cpContent" class="hidden">  <h3 class="section-title">SELLER & MANAGER</h3>
+</div>  </div>  <div id="cpContent"  <h3 class="section-title">DEFAULT DISCOUNT</h3>
+<div class="cp-grid">
+<div>
+<label>DEFAULT DISCOUNT (%)</label>
+<input id="defaultDiscountPercent" type="number" placeholder="Mf: 10" min="0" max="100">
+</div>
+<div>
+<label>&nbsp;</label>
+<button type="button" onclick="saveDefaultDiscount()">SAVE DEFAULT</button>
+</div>
+</div>
+<div class="small-note">Hii itakuja yenyewe kwenye Order mpya. Unaweza kuibadilisha kwenye Order.</div> <h3 class="section-title">SELLER & MANAGER</h3>
 <div class="cp-grid">
 <div>
 <label>SELLER NAME</label>
@@ -1597,15 +1820,12 @@ id="cpAutoInvoice"
 type="checkbox"  
 style="width:auto">  
 AUTO GENERATE INVOICE NUMBER  
-</label>  </div>  <div>  <label>INVOICE NUMBER PATTERN</label>
+<div style="display:none"> <label>INVOICE NUMBER PATTERN</label>
 
 <input  
 id="cpInvoicePattern"  
-placeholder="INV-{YY}-{count}">
-
-<div class="small-note">  
-Supported: INV-{YY}-{count} 
-</div>  </div>  </div>  <h3 class="section-title">  
+placeholder="JG-{YYYY}{MM}{DD}-{HH}{mm}{ss}">
+</div> </div> <div  class="cp-grid"><div><label>INVOICE CODE - HQ / FG / JG</label><input id="cpInvoiceCode" placeholder="HQ"></div><div><label>DATE FORMAT</label><select id="cpDateFormat"><option value="YYYYMMDD">20261129</option><option value="YYYY-MM-DD">2026-11-29</option></select></div></div><h3 class="section-title">
 BANK / PAYMENT DETAILS  
 </h3>  <div class="cp-grid">  <div>  
 <label>CRDB ACCOUNT 1</label>  
@@ -1683,7 +1903,7 @@ onclick="closeControlPanel()">
 CLOSE
 </button>
 
-</div>  </div>  </div>  </div>  <div id="toast" class="toast"></div>  <script>  
+</div>  </div>  </div>  </div>  </div>  <div id="toast" class="toast"></div>  <script>  
   
 const COUNTRIES=[  
 ["🇹🇿","Tanzania","+255"],  
@@ -1749,7 +1969,7 @@ vat:18,
 discount:0,  
 autoInvoice:true,  
   
-invoicePattern:"INV-{YY}-{count}",  
+invoicePattern:"JG-{YYYY}{MM}{DD}-{HH}{mm}{ss}",  
   
 tempered:[  
 ["4mm Clear Glass","49400"],  
@@ -1854,12 +2074,13 @@ function num(value){
 return Number(value)||0;  
 }  
   
-function money(value){  
-return Number(value||0).toLocaleString("en-US",{  
-minimumFractionDigits:2,  
-maximumFractionDigits:2  
-});  
-}  
+function money(value){
+if(!value||Number(value)===0)return "";
+return Number(value).toLocaleString("en-US",{
+minimumFractionDigits:2,
+maximumFractionDigits:2
+});
+}
   
 function esc(value){  
 return String(value??"").replace(/[&<>"']/g,function(c){  
@@ -2146,6 +2367,7 @@ settings.autoInvoice;
   
 document.getElementById("cpInvoicePattern").value=  
 settings.invoicePattern;  
+document.getElementById("cpInvoiceCode").value=settings.invoiceCode||"";document.getElementById("cpDateFormat").value=settings.invoiceDateFormat||"YYYYMMDD";
   
 document.getElementById("cpCutOut").value=  
 settings.processing.cutOut;  
@@ -2825,7 +3047,8 @@ document.getElementById("cpInvoicePattern")
   
 settings.invoicePattern=  
 newPattern||  
-"INV-{YY}-{count}";  
+"{DATE}-{CODE}{N}";  
+settings.invoiceCode=document.getElementById("cpInvoiceCode").value.trim().toUpperCase();settings.invoiceDateFormat=document.getElementById("cpDateFormat").value;
   
 settings.bank1=  
 document.getElementById("cpBank1").value;  
@@ -2896,13 +3119,32 @@ function applyRemarkToAll(){
   const val = document.getElementById("bulkRemark").value.trim();
   if(!val){ alert("Andika Remark kwanza!"); return; }
   const overwrite = document.getElementById("overwriteRemark").checked;
+
+  // --- MFUMO MPYA: E.C.T, Shape, 1,23,57 ---
+  const parts = val.split(",").map(s=>s.trim()).filter(s=>s!=="");
+  let isSequence = false;
+  let prefix = "";
+  let list = [];
+  if(parts.length >= 3){
+    isSequence = true;
+    prefix = parts[0] + " " + parts[1];
+    list = parts.slice(2);
+  }
+
+  let idx = 0;
   document.querySelectorAll(".glass-row").forEach(tr => {
     const tds = tr.querySelectorAll("td");
     if(!tds.length) return;
     const remarkTd = tds[tds.length - 2];
     const inp = remarkTd.querySelector("input, textarea, select");
     if(inp && (overwrite || !inp.value.trim())){
-      inp.value = val;
+      let finalVal = val;
+      if(isSequence){
+        if(idx >= list.length) return;
+        finalVal = prefix + " " + list[idx];
+        idx++;
+      }
+      inp.value = finalVal;
       inp.dispatchEvent(new Event("input", {bubbles:true}));
       inp.dispatchEvent(new Event("change", {bubbles:true}));
     }
@@ -4095,7 +4337,7 @@ document.getElementById("orderGrandTotal")
   
 document.getElementById("accessorySubtotal")  
 .textContent=money(accessorySubtotal);  
-var t=document.getElementById("totalPayableAmount"); if(t) t.textContent=money(grandTotal+accessorySubtotal);
+var t=document.getElementById("totalPayableAmount"); if(t) var av=document.getElementById("accessoryVAT"); if(av) av.textContent=money(accessorySubtotal*num(settings.vat)/100); t.textContent=money(grandTotal+accessorySubtotal+accessorySubtotal*num(settings.vat)/100);
   
 return{  
   
@@ -5801,7 +6043,9 @@ URL.revokeObjectURL(url);
 toast("DATABASE EXPORTED.");  
   
 }  
-  
+var datePart = y + m + d;
+if(settings.invoiceDateFormat === "YYYY-MM-DD"){ datePart = y + "-" + m + "-" + d; }
+var prefix = datePart + "-" + getSellerInitials();
   
 /* =========================================================  
    INVOICE PATTERN  
@@ -5849,15 +6093,16 @@ String(seq||1).padStart(3,"0"),
 String(seq||1).padStart(3,"0"),
 "{SEQ4}":
 String(seq||1).padStart(4,"0"),
-"{count}":
-String(seq||1).padStart(4,"0"),
+"{DATE}":(function(){var f=settings.invoiceDateFormat||"YYYY-MM-DD";var Y=String(d.getFullYear()),M=pad2(d.getMonth()+1),D=pad2(d.getDate());if(f=="YYYYMMDD")return Y+M+D;if(f=="DD-MM-YYYY")return D+"-"+M+"-"+Y;if(f=="DDMMYYYY")return D+M+Y;return Y+"-"+M+"-"+D;})(),
+"{CODE}":getSellerInitials(),
+"{N}":String(seq||1),
   
 };  
   
 let result=  
 String(  
 pattern||  
-"INV-{YYYY}-{SEQ}"
+"{DATE}-{CODE}{N}"
 );  
   
 Object.keys(replacements)  
@@ -5878,10 +6123,19 @@ return result;
 /* =========================================================  
    INVOICE NUMBER  
 ========================================================= */  
-  
+  function getSellerInitials(){
+  var code = (settings.invoiceCode || "").trim();
+  if(code) return code.toUpperCase();
+  var name = (settings.seller || "").trim();
+  if(!name) return "JG";
+  var parts = name.split(" ");
+  if(parts.length === 1) return parts[0].substring(0,2).toUpperCase();
+  return (parts[0].charAt(0) + parts[parts.length-1].charAt(0)).toUpperCase();
+}
+
+
 function generateInvoiceNumber(){  
-  
-const existing=  
+ const existing=  
 getInvoiceDatabase();  
   
 const manual=  
@@ -5950,10 +6204,14 @@ return currentInvoiceNo;
 }  
   
 const now=new Date();
+var y = String(now.getFullYear());
+var m = String(now.getMonth()+1).padStart(2,"0");
+var d = String(now.getDate()).padStart(2,"0");
+var prefix = y + m + d + "-" + getSellerInitials();
 let seq=1;
 let candidate="";
 while(seq<10000){
-candidate=buildInvoicePattern(settings.invoicePattern, now, seq);
+candidate = prefix + seq;
 if(!existing.some(function(x){
 return String(x.invoiceNo)===String(candidate);
 })){
@@ -5963,8 +6221,7 @@ seq++;
 }
 currentInvoiceNo=candidate;
 return candidate;
-  
-}  
+}
   
   
 /* =========================================================  
@@ -6593,18 +6850,21 @@ return width>0&&height>0&&qty>0;
   
 });  
   
-if(  
-requireValid&&  
-validGlass.length===0  
-){  
-  
-showError(  
-"Please enter Width, Height and Quantity for at least one glass item."  
-);  
-  
-return null;  
-  
-}  
+var accessoryOnly = isAccessoryOnly();
+
+if(requireValid && !accessoryOnly && validGlass.length===0){
+  showError("Please enter Width, Height and Quantity for at least one glass item.");
+  return null;
+}
+if(requireValid && accessoryOnly){
+  var accRows = [...document.querySelectorAll(".accessory-row")].filter(function(r){
+    return r.querySelector(".accessoryDescription").value.trim() !== "";
+  });
+  if(accRows.length===0){
+    showError("Please add at least one ACCESSORY for Accessory Only Invoice.");
+    return null;
+  }
+}
   
 let invoiceNumber=  
 currentInvoiceNo;  
@@ -6634,7 +6894,7 @@ validGlass.sort(function(a,b){
   return ao - bo;
 }); 
   
-const glass=[];  
+let glass=[];  
   
 validGlass.forEach(function(row){  
   
@@ -6731,33 +6991,24 @@ amount:qty*price
   
 }).filter(function(x){  
   
-return x.description!=="";  
+return x.qty>0;
   
 });  
   
-const orderSubtotal=  
-  
-glass.reduce(function(a,x){  
-return a+x.amount;  
-},0)+  
-  
-extras.reduce(function(a,x){  
-return a+x.amount;  
-},0);  
-  
-const accessorySubtotal=  
-accessories.reduce(function(a,x){  
-return a+x.amount;  
-},0);  
-  
-const vat=  
-orderSubtotal*num(settings.vat)/100;  
-  
-const discount=  
-orderSubtotal*num(settings.discount)/100;  
-  
-const grandTotal=  
-orderSubtotal+vat-discount;  
+var accessorySubtotal = accessories.reduce(function(a,x){return a+x.amount;},0);
+var orderSubtotal, vat, discount, grandTotal;
+if(accessoryOnly){
+  orderSubtotal = accessorySubtotal;
+  vat = orderSubtotal*num(settings.vat)/100;
+  discount = orderSubtotal*num(settings.discount)/100;
+  grandTotal = orderSubtotal+vat-discount;
+  glass = [];
+} else {
+  orderSubtotal = glass.reduce(function(a,x){return a+x.amount;},0) + extras.reduce(function(a,x){return a+x.amount;},0);
+  vat = orderSubtotal*num(settings.vat)/100;
+  discount = orderSubtotal*num(settings.discount)/100;
+  grandTotal = orderSubtotal+vat-discount;
+}
   
 const countryCode=  
 document.getElementById("countryCode")  
@@ -6811,13 +7062,13 @@ accessories:accessories,
   
 subtotal:orderSubtotal,  
   
-accessorySubtotal:(function(){var el=document.getElementById("accessorySubtotal");if(el){var v=parseFloat(el.textContent.replace(/[^0-9.-]/g,""));if(!isNaN(v)&&v>=0)return v;}return accessorySubtotal;})(),
-  
-vat:vat,  
-  
-discount:discount,  
-  
-grandTotal:(function(){var el=document.getElementById("orderGrandTotal");if(el){var v=parseFloat(el.textContent.replace(/[^0-9.\-]/g,""));if(!isNaN(v)&&v>0)return v;}return grandTotal;})(),
+accessorySubtotal:accessorySubtotal,
+vat: accessoryOnly ? accessorySubtotal * num(settings.vat) / 100 : vat,
+
+discount: accessoryOnly ? 0 : discount,
+
+grandTotal: accessoryOnly ? accessorySubtotal + (accessorySubtotal * num(settings.vat) / 100) : grandTotal,
+accessoryOnly:accessoryOnly,
   
 vatPercent:num(settings.vat),  
   
@@ -6886,7 +7137,7 @@ document.getElementById("iPhone")
 :"";  
   
 document.getElementById("iCustomerID")  
-.textContent=(data.customerID||(data.invoiceNo?"JV"+data.invoiceNo.split("-").pop():""));  
+.textContent=data.customerID||"";  
   
 document.getElementById("iInvoiceNo")  
 .textContent=data.invoiceNo||"";  
@@ -6971,7 +7222,7 @@ ${esc(x.description)}
 `;  
   
 });  
-  
+if(!data.accessoryOnly){
 html+=`  
   
 <tr class="invoice-summary-row">  
@@ -7033,10 +7284,11 @@ ${money(data.grandTotal)}
 </tr>  
   
 `;  
+}
   
-if((data.accessories||[]).length){  
+if((data.accessories||[]).length){
   
-html+=`  
+if(!data.accessoryOnly){ html+=`
   
 <tr>  
   
@@ -7047,7 +7299,7 @@ ACCESSORIES
   
 </tr>  
   
-`;  
+`; }
   
 data.accessories.forEach(function(x,i){  
   
@@ -7094,7 +7346,8 @@ html+=`
   
 <td class="invoice-summary-label">  
 SUBTOTAL  
-</td>  
+</td>
+  
   
 <td class="invoice-grand-number">  
 ${money(data.accessorySubtotal)}  
@@ -7102,15 +7355,15 @@ ${money(data.accessorySubtotal)}
   
 <td></td>  
   
-</tr>  
+</tr><tr class="invoice-accessory-vat"><td></td><td></td><td></td><td></td><td></td><td></td><td class="invoice-summary-label">VAT</td><td class="invoice-grand-number">${money((data.accessorySubtotal||0)*num(settings.vat)/100)}</td><td></td></tr>
   
 `;  
   
 }  html+=`
 <tr class="invoice-grand-row">
 <td colspan="6"></td>
-<td class="invoice-summary-label">TOTAL PAYABLE AMOUNT</td>
-<td class="invoice-grand-number">${money(data.grandTotal + (data.accessorySubtotal||0))}</td>
+<td class="invoice-summary-label">GRAND TOTAL</td>
+<td class="invoice-grand-number">${money(data.accessoryOnly ? data.grandTotal : data.grandTotal + (data.accessorySubtotal||0) + (data.accessorySubtotal||0)*num(settings.vat)/100)}</td>
 <td></td>
 </tr>
 `;
@@ -7711,6 +7964,21 @@ function toggleNonTempMenu(){
   m.style.display = (m.style.display === "none" || !m.style.display) ? "block" : "none";
 }
 try{
+var _origBulk = window.addGlassBulk;
+if(_origBulk && !_origBulk._fixed){
+var _newBulk = function(count, desc, id){
+var r = _origBulk(count, desc, id);
+try{
+var h = JSON.parse(localStorage.getItem('bulkHistory')||'[]');
+if(id){ h.push({id:id, desc:desc, count:count}); localStorage.setItem('bulkHistory', JSON.stringify(h)); }
+}catch(e){}
+return r;
+};
+_newBulk._fixed = true;
+window.addGlassBulk = _newBulk;
+}
+}catch(e){}
+try{
 document.addEventListener('click', function(e){
 var t = e.target;
 if(!t || !t.textContent) return;
@@ -7718,7 +7986,7 @@ var txt = t.textContent.toLowerCase();
 if(txt.indexOf('delete all row') !== -1){
 e.preventDefault(); e.stopPropagation();
 if(!confirm('Futa row zote?')) return;
-try{ localStorage.clear(); }catch(err){}
+try{ localStorage.removeItem(DRAFT_KEY); }catch(err){}
 var allRows = document.querySelectorAll('table tbody tr, table tr');
 for(var i=1;i<allRows.length;i++){ try{ allRows[i].remove(); }catch(err){} }
 var tb = document.querySelector('tbody');
@@ -7755,142 +8023,314 @@ var m=document.getElementById('deleteAllMenu'); if(m) m.remove();
 alert('Row zote zimefutwa!');
 };
 }catch(e){}
-try{
-try{
-// Kumbuka kila bulk kivyake
-function saveMyBulks(){
-try{ localStorage.setItem('myBulks', JSON.stringify(window.myBulks||[])); }catch(e){}
+// ===== ACCESSORY ONLY MODE =====
+function isAccessoryOnly(){
+  var el = document.getElementById("accessoryOnlyMode");
+  return el && el.checked;
 }
-try{
-var sb = localStorage.getItem('myBulks');
-window.myBulks = sb ? JSON.parse(sb) : [];
-}catch(e){ window.myBulks = []; }
-
-// Kila ukitengeneza bulk, itunze
-document.addEventListener('click', function(e){
-var t = e.target.closest('button');
-if(!t) return;
-var txt = (t.innerText||'').toLowerCase();
-if(txt.includes('plain bulk') || txt.includes('tempered bulk')){
-setTimeout(function(){
-var rows = document.querySelectorAll('tbody tr');
-var desc = (document.querySelector('input[placeholder*="Name"]')||{}).value || '';
-// Chukua bulk ya mwisho iliyoongezeka: row 10 za mwisho ni bulk mpya
-// Tunahifadhi tu idadi na jina
-var countInput = document.querySelector('input[placeholder*="Count"]');
-var c = countInput ? parseInt(countInput.value||'0') : 0;
-if(c>0){
-window.myBulks.push({name: desc || ('Bulk '+(window.myBulks.length+1)), count: c, time: Date.now()});
-saveMyBulks();
-}
-}, 500);
-}
-}, true);
-
-// DELETE BULK MPYA - CHAGUA
-document.addEventListener('click', function(e){
-var t = e.target.closest('button');
-if(!t) return;
-var txt = (t.innerText||'').toLowerCase().trim();
-if(txt !== 'delete bulk') return;
-e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-
-if(!window.myBulks.length){
-alert('No bulk yet - hakuna bulk iliyohifadhiwa. Tengeneza bulk mpya kwanza.');
-return;
-}
-// Tengeneza orodha ya kuchagua
-var old = document.getElementById('chooseBulkBox'); if(old) old.remove();
-var box = document.createElement('div');
-box.id='chooseBulkBox';
-box.style.cssText='position:fixed;top:20%;left:5%;right:5%;background:#fff;color:#000;padding:16px;border-radius:12px;z-index:9999;box-shadow:0 0 20px rgba(0,0,0,.5)';
-var html = '<b>Chagua bulk ya kufuta:</b><br><br>';
-window.myBulks.forEach(function(b,i){
-html += '<div style="display:flex;justify-content:space-between;padding:10px;border-bottom:1px solid #ddd"><span>'+(i+1)+'. '+b.name+' ('+b.count+' row)</span><button data-del="'+i+'" style="background:red;color:#fff;border:none;padding:6px 12px;border-radius:8px">FUTA</button></div>';
-});
-html += '<br><button id="closeChoose" style="width:100%;padding:10px;border-radius:8px">FUNGA</button>';
-box.innerHTML = html;
-document.body.appendChild(box);
-
-box.addEventListener('click', function(ev){
-if(ev.target.id==='closeChoose'){ box.remove(); return; }
-var idx = ev.target.getAttribute('data-del');
-if(idx===null) return;
-idx = parseInt(idx);
-var b = window.myBulks[idx];
-if(!confirm('Futa "'+b.name+'" ('+b.count+' row)? Nyingine zitabaki.')) return;
-// Futa row za bulk hiyo: tunafuta kuanzia mwisho kwenda mwanzo kwa idadi yake
-// Bulk za mwisho ziko juu (S/N kubwa), kwa hiyo tunahesabu kulingana na nafasi yake
-var tb = document.querySelector('tbody');
-var allRows = tb ? Array.from(tb.querySelectorAll('tr')) : [];
-// Kama bulk ni ya kwanza, iko chini. Kama ni ya mwisho, iko juu.
-// Tunafuta kulingana na mpangilio: bulk ya mwisho = row za juu
-var start = 0;
-for(var j=window.myBulks.length-1;j>idx;j--){ start += window.myBulks[j].count; }
-for(var k=0;k<b.count;k++){
-var r = allRows[start];
-if(r) r.remove();
-}
-window.myBulks.splice(idx,1);
-saveMyBulks();
-try{ localStorage.removeItem('glassDraft'); }catch(err){}
-try{ if(typeof updateTotals==='function') updateTotals(); }catch(err){}
-box.remove();
-alert('Bulk "'+b.name+'" imefutwa! Nyingine zimebaki.');
-});
-}, true);
-}catch(e){}
-try{
-window.myBulks = JSON.parse(localStorage.getItem('myBulks')||'[]');
-function saveB(){ localStorage.setItem('myBulks', JSON.stringify(window.myBulks)); }
-document.addEventListener('click', function(e){
-var t=e.target.closest('button'); if(!t) return;
-var txt=(t.innerText||'').toLowerCase();
-if(txt.includes('plain bulk')||txt.includes('tempered bulk')){
-var c=parseInt((document.querySelector('input[placeholder*="Count"]')||{}).value||'0');
-if(c>0){ setTimeout(function(){
-var rows=document.querySelectorAll('tbody tr'); var sns=[];
-rows.forEach(function(r){ var s=r.cells[0]?r.cells[0].innerText.trim():''; if(s) sns.push(s); });
-window.myBulks.push({name:'Bulk '+(window.myBulks.length+1), count:c, sns:sns.slice(0,c)}); saveB();
-},600); }
-}
-}, true);
-document.addEventListener('click', function(e){
-var t=e.target.closest('button'); if(!t) return;
-if((t.innerText||'').toLowerCase().trim()!=='delete bulk') return;
-e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-if(!window.myBulks.length){ alert('No bulk yet - tengeneza bulk mpya kwanza, ndio itakumbuka.'); return; }
-var old=document.getElementById('cb'); if(old) old.remove();
-var box=document.createElement('div'); box.id='cb';
-box.style.cssText='position:fixed;top:20%;left:5%;right:5%;background:#fff;color:#000;padding:16px;border-radius:12px;z-index:9999';
-var h='<b>Chagua bulk ya kufuta:</b><br><br>';
-window.myBulks.forEach(function(b,i){ h+='<div style="display:flex;justify-content:space-between;padding:10px;border-bottom:1px solid #ddd"><span>'+(i+1)+'. '+b.name+' ('+b.count+')</span><button data-d="'+i+'" style="background:red;color:#fff;border:none;padding:6px 12px;border-radius:8px">FUTA</button></div>'; });
-h+='<br><button id="cc" style="width:100%;padding:10px">FUNGA</button>';
-box.innerHTML=h; document.body.appendChild(box);
-box.addEventListener('click', function(ev){
-if(ev.target.id==='cc'){ box.remove(); return; }
-var idx=ev.target.getAttribute('data-d'); if(idx===null) return; idx=parseInt(idx);
-var b=window.myBulks[idx];
-if(!confirm('Futa '+b.name+'?')) return;
-document.querySelectorAll('tbody tr').forEach(function(r){ var s=r.cells[0]?r.cells[0].innerText.trim():''; if(b.sns.includes(s)) r.remove(); });
-window.myBulks.splice(idx,1); saveB();
-try{ localStorage.removeItem('glassDraft'); }catch(err){}
-try{ if(typeof updateTotals==='function') updateTotals(); }catch(err){}
-box.remove(); alert(b.name+' imefutwa, nyingine zimebaki.');
-});
-}, true);
-}catch(e){}
-}
-function syncCustomerID(){
-  var inv = document.getElementById('invoiceNo');
-  var cust = document.getElementById('customerID');
-  if(!inv || !cust) return;
-  var parts = inv.value.split('-');
-  var num = parts[parts.length-1];
-  if(num && num.length>=3){
-    cust.value = 'JV' + num;
+function onAccessoryOnlyToggle(){
+  calculateTotals();
+  saveDraft();
+  if(isAccessoryOnly()){
+    toast("ACCESSORY ONLY MODE: ON - Invoice itatoka ya Accessories tu");
+  } else {
+    toast("ACCESSORY ONLY MODE: OFF - Invoice ya Glass + Accessories");
   }
 }
-setInterval(syncCustomerID, 500);
-</script> </body>  
+let glassHidden=false, accHidden=false;
+let savedGlass=[], savedAcc=[];
+function findPriceInput(row){
+  return row.querySelector('input[class*="rice" i], input[placeholder*="rice" i]') || row.querySelectorAll('input')[2] || row.querySelector('input:last-of-type');
+}
+function toggleSection2(section){
+  const isGlass=section==='glass';
+  const hidden=isGlass?glassHidden:accHidden;
+  const saved=isGlass?savedGlass:savedAcc;
+  let headers=[];
+  if(isGlass){
+    headers=[...document.querySelectorAll('.order-table th')].filter(e=>e.textContent.trim()==='UNIT PRICE'||e.textContent.trim()==='REMOVE');
+  }else{
+    headers=[...document.querySelectorAll('.accessory-head > *')].filter(e=>e.textContent.trim()==='UNIT PRICE'||e.textContent.trim()==='REMOVE');
+  }
+  if(!hidden){
+    saved.length=0;
+    if(isGlass){
+      document.querySelectorAll('.glass-row').forEach(row=>{
+        const p=findPriceInput(row);
+        if(p){saved.push({el:p,val:p.value}); p.value='';}
+      });
+      glassHidden=true;
+    }else{
+      document.querySelectorAll('.accessory-row').forEach(row=>{
+        const p=findPriceInput(row);
+        if(p){saved.push({el:p,val:p.value}); p.value='';}
+      });
+      accHidden=true;
+    }
+    headers.forEach(h=>{h.textContent='REMOVE';h.style.color='#ff5555';h.style.cursor='pointer';});
+  }else{
+    saved.forEach(o=>{o.el.value=o.val;});
+    if(isGlass) glassHidden=false; else accHidden=false;
+    headers.forEach(h=>{h.textContent='UNIT PRICE';h.style.color='';});
+  }
+  if(typeof calculateTotals==='function') calculateTotals();
+}
+document.addEventListener('click',function(e){
+  const txt=(e.target.textContent||'').trim();
+  if(txt!=='UNIT PRICE' && txt!=='REMOVE') return;
+  if(e.target.closest('.order-table')) toggleSection2('glass');
+  else if(e.target.closest('.accessory-head') || e.target.closest('.accessory-box')) toggleSection2('accessory');
+});
+// FIX - ACCESSORY BOX LIJIVUTE
+function fixAccessoryBox(){
+  var boxes = document.querySelectorAll('.accessory-wrap');
+  boxes.forEach(function(box){
+    box.style.setProperty('padding','2px','important');
+    box.style.setProperty('gap','0px','important');
+    box.style.setProperty('margin','0px','important');
+    box.style.setProperty('display','flex','important');
+    box.style.setProperty('flex-direction','column','important');
+  });
+
+  var rows = document.querySelectorAll('.accessory-row');
+  rows.forEach(function(row){
+    row.style.setProperty('margin','0px','important');
+    row.style.setProperty('padding','1px 0px','important');
+    row.style.setProperty('gap','2px','important');
+  });
+
+  var heads = document.querySelectorAll('.accessory-head');
+  heads.forEach(function(head){
+    head.style.setProperty('margin','0px','important');
+    head.style.setProperty('padding','0px','important');
+  });
+
+  // Futa mabox ya ndani
+  var headCells = document.querySelectorAll('.accessory-head > *');
+  headCells.forEach(function(cell){
+    cell.style.setProperty('border','none','important');
+    cell.style.setProperty('background','transparent','important');
+  });
+}
+
+// Run mara moja ukifungua page
+document.addEventListener('DOMContentLoaded', fixAccessoryBox);
+// Run tena kila baada ya sekunde 1 - ili hata ukiongeza accessory mpya lijivute
+setInterval(fixAccessoryBox, 1000);
+// FIX FINAL + TOTAL QTY & SQM
+if(!window.__glassFixDone2){
+window.__glassFixDone2 = true;
+var _oldGlassFix2 = renderInvoice;
+renderInvoice = function(data){
+  _oldGlassFix2(data);
+  setTimeout(function(){
+    function norm(t){ return (t||'').replace(/\s+/g,' ').trim().toUpperCase(); }
+    function num(t){ var n = parseFloat(String(t||'').replace(/,/g,'')); return isNaN(n)?0:n; }
+
+    // 1. GRAND TOTAL -> TOTAL PAYABLE (ya mwisho tu)
+    var els = [];
+    document.querySelectorAll('td, th').forEach(function(el){
+      if(norm(el.textContent) === 'GRAND TOTAL') els.push(el);
+    });
+    if(els.length >= 2){
+      els[els.length - 1].textContent = 'TOTAL PAYABLE AMOUNT';
+
+    }
+
+    // 2. TOTAL QTY & SQM - Glass tu, bila CUT OUT / HOLES
+    var tables = document.querySelectorAll('table');
+    tables.forEach(function(table){
+      var rows = table.querySelectorAll('tr');
+      var totalQty = 0, totalSqm = 0, foundGlass = false;
+      var subtotalRow = null;
+
+      rows.forEach(function(row){
+        var cells = row.querySelectorAll('td');
+        if(cells.length >= 6){
+          var desc = norm(cells[1] ? cells[1].textContent : '');
+          // Row ya Glass: ina S/N namba, sio NA, sio CUT OUT/HOLES
+          if(desc && desc !== 'CUT OUT' && desc.indexOf('CUT OUT') === -1 && desc !== 'HOLES' && desc.indexOf('HOLES') === -1 && desc !== 'SUBTOTAL' && desc.indexOf('SUBTOTAL') === -1){
+            // Angalia kama ni row ya glass - ina QTY na SQM namba
+            var q = num(cells[4].textContent);
+            var s = num(cells[5].textContent);
+            // Epuka header / accessories yenye NA
+            if(cells[4].textContent.trim() !== 'NA' && cells[5].textContent.trim() !== 'NA'){
+              totalQty += q;
+              totalSqm += s;
+              foundGlass = true;
+            }
+          }
+        }
+        // Tafuta row ya SUBTOTAL ya kwanza
+        if(!subtotalRow){
+          for(var i=0;i<cells.length;i++){
+            if(norm(cells[i].textContent) === 'SUBTOTAL'){ subtotalRow = row; break; }
+          }
+        }
+      });
+
+      if(foundGlass && subtotalRow){
+        var scells = subtotalRow.querySelectorAll('td, th');
+        // Kama SUBTOTAL row ina cells 8 - jaza moja kwa moja
+        if(scells.length >= 8){
+          scells[4].textContent = totalQty;
+          scells[4].style.textAlign = 'center';
+          scells[4].style.fontWeight = 'bold';
+          scells[5].textContent = totalSqm.toFixed(3);
+          scells[5].style.textAlign = 'center';
+          scells[5].style.fontWeight = 'bold';
+        } else {
+          // Kama ime-merge (colspan) - igawe ili ziwe cells
+          // Tafuta cell ya kwanza yenye colspan kubwa
+          var first = scells[0];
+          if(first){
+            first.colSpan = 4;
+            var qtyCell = document.createElement('td');
+            qtyCell.textContent = totalQty;
+            qtyCell.style.textAlign = 'center';
+            qtyCell.style.fontWeight = 'bold';
+            qtyCell.style.border = first.style.border || '1px solid #000';
+            var sqmCell = document.createElement('td');
+            sqmCell.textContent = totalSqm.toFixed(3);
+            sqmCell.style.textAlign = 'center';
+            sqmCell.style.fontWeight = 'bold';
+            sqmCell.style.border = first.style.border || '1px solid #000';
+            subtotalRow.insertBefore(qtyCell, scells[1]);
+            subtotalRow.insertBefore(sqmCell, scells[1]);
+          }
+        }
+      }
+    });
+  }, 100);
+};
+}
+function saveDefaultDiscount(){
+  var v = parseFloat(document.getElementById('defaultDiscountPercent').value) || 0;
+  localStorage.setItem('defaultDiscountPercent', v);
+  alert('Imesave: ' + v + '%');
+}
+// ===== V5 - DISCOUNT CHANYA, FICHA KAMA 0, VITUFE VIKUBWA =====
+(function(){
+try{
+function isGlassOnly(){ var e=document.getElementById("glassOnlyMode"); return !!(e&&e.checked); }
+function isAccOnly(){ var e=document.getElementById("accessoryOnlyMode"); return !!(e&&e.checked); }
+function cleanNum(v){ v=String(v==null?"":v).replace(/,/g,"").trim(); if(v===""||v==="-") return 0; return parseFloat(v)||0; }
+function fmt(n){ return Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function getGlassDisc(sub){
+  var inp=document.getElementById("discountInputOrder");
+  if(inp && inp.value!=="" && inp.value!==null){
+    var raw=String(inp.value).replace(/^0+(?=\d)/,"");
+    if(raw!==inp.value) inp.value=raw;
+    var v=cleanNum(inp.value);
+    var ty=document.getElementById("discountTypeOrder");
+    if(ty && ty.value==="amount") return Math.min(v,sub);
+    return sub*v/100;
+  }
+  return 0;
+}
+function getAccDisc(sub){
+  var inp=document.getElementById("discountInputAcc");
+  if(!inp || inp.value==="" || inp.value===null) return 0;
+  var v=cleanNum(inp.value);
+  var ty=document.getElementById("discountTypeAcc");
+  if(ty && ty.value==="amount") return Math.min(v,sub);
+  return sub*v/100;
+}
+var origCalc = window.calculateTotals;
+window.calculateTotals = function(){
+  try{ origCalc(); }catch(e){}
+  try{
+    var glassSub=0, accSub=0;
+    document.querySelectorAll(".glass-row").forEach(function(row){ try{ glassSub += calculateGlassRow(row).amount; }catch(e){} });
+    document.querySelectorAll(".extra-row").forEach(function(row){ glassSub+=cleanNum(row.querySelector(".extraQty").value)*cleanNum(row.querySelector(".extraPrice").value); });
+    document.querySelectorAll(".accessory-row").forEach(function(row){ accSub+=cleanNum(row.querySelector(".accessoryQty").value)*cleanNum(row.querySelector(".accessoryPrice").value); });
+    var gDisc=getGlassDisc(glassSub);
+    var aDisc=getAccDisc(accSub);
+    var vatRate=num(settings.vat); var glassVat=glassSub*vatRate/100; var vatAcc=isAccOnly() ? (accSub-aDisc)*vatRate/100 : 0;
+    var grandGlass=(glassSub+glassVat-gDisc);
+    var total=isGlassOnly()?grandGlass:isAccOnly()?(accSub-aDisc)+vatAcc:grandGlass+(accSub-aDisc);
+    var s=document.getElementById("orderSubtotal"); if(s) s.textContent=fmt(glassSub);
+    var vv=document.getElementById("orderVAT"); if(vv) vv.textContent=fmt(glassVat); var ovl=document.getElementById("orderVatLabel"); if(ovl) ovl.textContent="VAT ("+vatRate+"%)";
+    var dd=document.getElementById("orderDiscount"); if(dd) dd.textContent=fmt(gDisc);
+    var gg=document.getElementById("orderGrandTotal"); if(gg) gg.textContent=fmt(grandGlass);
+    var aa=document.getElementById("accessorySubtotal"); if(aa) aa.textContent=fmt(accSub);
+    var av=document.getElementById("accessoryVAT"); if(av) av.textContent=fmt(vatAcc);
+    var tp=document.getElementById("totalPayableAmount"); if(tp) tp.textContent=fmt(total);
+    return {subtotal:glassSub,vat:glassVat,discount:gDisc,grandTotal:grandGlass,accessorySubtotal:accSub,accessoryDiscount:aDisc,accessoryVAT:vatAcc,totalPayable:total};
+  }catch(e){ return null; }
+};
+var origBuild = window.buildCurrentInvoiceData;
+window.buildCurrentInvoiceData = function(req){
+  var d = origBuild(req); if(!d) return d;
+  var aDisc = getAccDisc(d.accessorySubtotal||0);
+  var gDisc = getGlassDisc(d.subtotal||0);
+  d.accessoryDiscount = aDisc; d.discount = gDisc;
+  d.glassOnly = isGlassOnly(); d.accessoryOnly = isAccOnly();
+  if(d.accessoryOnly){
+  d.glass=[]; d.extras=[]; d.subtotal=0; d.discount=0;
+  d.vat=(d.accessorySubtotal-aDisc)*num(settings.vat)/100;
+  d.accessoryVAT = (d.accessorySubtotal - aDisc) * num(settings.vat)/100;
+  d.grandTotal = (d.accessorySubtotal - aDisc) + d.accessoryVAT;
+} else if(d.glassOnly){
+  d.accessories=[]; d.accessorySubtotal=0; d.accessoryDiscount=0; d.accessoryVAT=0;
+  d.vat = d.subtotal * num(settings.vat)/100;
+  d.grandTotal = d.subtotal + d.vat - gDisc;
+} else {
+  d.vat = d.subtotal * num(settings.vat)/100; d.accessoryVAT=0;
+  d.grandTotal = (d.subtotal + d.vat - gDisc) + (d.accessorySubtotal - aDisc);
+}
+  return d;
+};
+var origRender = window.renderInvoice;
+window.renderInvoice = function(data){
+  if(data){
+    var aDisc = data.accessoryDiscount || getAccDisc(data.accessorySubtotal||0);
+    data.accessoryDiscount = aDisc;
+    if(data.accessoryOnly){ data.accessoryVAT=(data.accessorySubtotal-aDisc)*num(settings.vat)/100;
+data.grandTotal=(data.accessorySubtotal-aDisc)+data.accessoryVAT;}
+
+else if(data.glassOnly){ data.vat=data.subtotal*num(settings.vat)/100; data.accessoryVAT=0; data.accessories=[];
+data.accessorySubtotal=0; data.accessoryDiscount=0; data.grandTotal=data.subtotal+data.vat-data.discount;}
+
+else { data.vat=data.subtotal*num(settings.vat)/100; data.accessoryVAT=0; data.grandTotal=(data.subtotal+data.vat-data.discount)+(data.accessorySubtotal-aDisc);}
+    window.__lastInv=data;
+  }
+  origRender(data);
+  setTimeout(function(){
+    var d=window.__lastInv; if(!d) return;
+    // Ondoa alama - na uficha Discount kama ni 0
+    document.querySelectorAll("#invoiceGlassRows tr").forEach(function(r){
+      var txt=(r.textContent||"").toUpperCase();
+if(txt.indexOf("VAT")!==-1){ var vc=r.querySelectorAll("td"); var isAcc=false; var pp=r.previousElementSibling; while(pp){ if((pp.textContent||"").indexOf("ACCESSORIES")!==-1){ isAcc=true; break; } pp=pp.previousElementSibling; } if(isAcc && !d.accessoryOnly){ r.style.display="none"; } else { r.style.display=""; if(vc.length>=8){ if(isAcc){ vc[6].textContent="VAT ("+num(settings.vat)+"%)"; vc[7].textContent=fmt(d.accessoryVAT||0); } else { vc[6].textContent="VAT ("+num(settings.vat)+"%)"; vc[7].textContent=fmt(d.vat||0); } } } }
+      if(txt.indexOf("DISCOUNT")!==-1){
+        var cells=r.querySelectorAll("td");
+        if(cells.length>=8){
+          var val=cleanNum(cells[7].textContent);
+          if(Math.abs(val)<0.01){ r.style.display="none"; }
+          else { cells[7].textContent=fmt(val); r.style.display=""; } // 600 sio -600
+        }
+      }
+    });
+    var fr=document.querySelectorAll("#invoiceGlassRows tr");
+    for(var j=fr.length-1;j>=0;j--){ var tt=(fr[j].textContent||"").toUpperCase(); if(tt.indexOf("GRAND TOTAL")!==-1||tt.indexOf("TOTAL PAYABLE")!==-1){ var cs=fr[j].querySelectorAll("td"); if(cs.length>=8) cs[7].textContent=fmt(d.grandTotal); break; } }
+    if((d.accessoryDiscount||0)>0 && !d.glassOnly && !document.getElementById("accDiscRowFix")){
+      var tb=document.getElementById("invoiceGlassRows"); var rows=tb.querySelectorAll("tr"); var gr=null;
+      for(var i=rows.length-1;i>=0;i--){ var t=(rows[i].textContent||"").toUpperCase(); if(t.indexOf("GRAND TOTAL")!==-1||t.indexOf("TOTAL PAYABLE")!==-1){ gr=rows[i]; break; } }
+      if(gr){ var tr=document.createElement("tr"); tr.id="accDiscRowFix"; tr.innerHTML='<td colspan="6"></td><td>DISCOUNT (ACCESSORIES)</td><td>'+fmt(d.accessoryDiscount)+'</td><td></td>'; tb.insertBefore(tr,gr); }
+    }
+  },300);
+};
+document.addEventListener('change', function(e){
+  if(!e.target) return;
+  if(e.target.id==="glassOnlyMode" && e.target.checked){ var a=document.getElementById("accessoryOnlyMode"); if(a) a.checked=false; }
+  if(e.target.id==="accessoryOnlyMode" && e.target.checked){ var g=document.getElementById("glassOnlyMode"); if(g) g.checked=false; }
+  if(e.target.id==="glassOnlyMode"||e.target.id==="accessoryOnlyMode"){ try{ calculateTotals(); }catch(err){} }
+});
+document.addEventListener('input', function(e){
+  if(e.target && (e.target.id==="discountInputAcc"||e.target.id==="discountTypeAcc"||e.target.id==="discountInputOrder"||e.target.id==="discountTypeOrder")){ try{ calculateTotals(); }catch(err){} }
+});
+}catch(e){ console.log("V5 ERROR",e); }
+})();
+</script>
+</script></body>  
 </html>
