@@ -1164,11 +1164,12 @@ placeholder="Phone number">
 <input id="workDays" type="number" min="1">
 </div>
 <h3 class="section-title">03. GLASS ORDER</h3> <div class="small-note">Enter Width, Height and Quantity. Area is calculated automatically.</div>
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+  <div style="font-weight:800; color:#0A2342; font-size:16px;">💎 BULK GLASS ORDER</div>
+  <button id="editBulkBtn" onclick="openEditBulk()" style="background:#0A2342; color:#fff; border:none; padding:7px 12px; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer;">✏️ EDIT BULK</button>
+</div>
 
 <div style="background:#ffffff; border-radius:18px; padding:16px; box-shadow:0 8px 24px rgba(0,0,0,0.25); margin:12px 0; width:100%; max-width:100%; box-sizing:border-box; overflow:visible; position:relative; z-index:10;">
-
-<div style="font-weight:800; color:#0A2342; font-size:16px; margin-bottom:12px;">💎 BULK GLASS ORDER</div>
-
 <label style="font-size:12px; color:#555; font-weight:700;">Name / Description</label>
 <input id="bulkDesc" placeholder="Type Glass: 4mm Clear Glass" style="width:100%; padding:12px; border-radius:10px; border:1.5px solid #d0d7e3; margin:4px 0 10px; font-size:15px; background:#f8fafc; color:#111; font-weight:700; box-sizing:border-box;">
 
@@ -4337,7 +4338,7 @@ document.getElementById("orderGrandTotal")
   
 document.getElementById("accessorySubtotal")  
 .textContent=money(accessorySubtotal);  
-var t=document.getElementById("totalPayableAmount"); if(t) var av=document.getElementById("accessoryVAT"); if(av) av.textContent=money(accessorySubtotal*num(settings.vat)/100); t.textContent=money(grandTotal+accessorySubtotal+accessorySubtotal*num(settings.vat)/100);
+var t=document.getElementById("totalPayableAmount"); if(t) var av=document.getElementById("accessoryVAT"); if(av) av.textContent=money(orderSubtotal==0?accessorySubtotal*num(settings.vat)/100:0); t.textContent=money(grandTotal+accessorySubtotal+(orderSubtotal==0?accessorySubtotal*num(settings.vat)/100:0))
   
 return{  
   
@@ -7355,7 +7356,7 @@ ${money(data.accessorySubtotal)}
   
 <td></td>  
   
-</tr><tr class="invoice-accessory-vat"><td></td><td></td><td></td><td></td><td></td><td></td><td class="invoice-summary-label">VAT</td><td class="invoice-grand-number">${money((data.accessorySubtotal||0)*num(settings.vat)/100)}</td><td></td></tr>
+</tr><tr class="invoice-accessory-vat"><td></td><td></td><td></td><td></td><td></td><td></td><td class="invoice-summary-label">VAT</td><td class="invoice-grand-number">${money(data.accessoryOnly ? (data.accessorySubtotal||0)*num(settings.vat)/100 : 0)}</td><td></td></tr>
   
 `;  
   
@@ -7363,7 +7364,7 @@ ${money(data.accessorySubtotal)}
 <tr class="invoice-grand-row">
 <td colspan="6"></td>
 <td class="invoice-summary-label">GRAND TOTAL</td>
-<td class="invoice-grand-number">${money(data.accessoryOnly ? data.grandTotal : data.grandTotal + (data.accessorySubtotal||0) + (data.accessorySubtotal||0)*num(settings.vat)/100)}</td>
+<td class="invoice-grand-number">${money(data.accessoryOnly ? data.grandTotal : data.grandTotal + (data.accessorySubtotal||0))}</td>
 <td></td>
 </tr>
 `;
@@ -8259,6 +8260,9 @@ window.calculateTotals = function(){
     return {subtotal:glassSub,vat:glassVat,discount:gDisc,grandTotal:grandGlass,accessorySubtotal:accSub,accessoryDiscount:aDisc,accessoryVAT:vatAcc,totalPayable:total};
   }catch(e){ return null; }
 };
+// HATUA 2 - KUMBUKA EDIT
+window.__manualGrand = null;
+document.getElementById("orderGrandTotal").addEventListener("input", function(){ var v = parseFloat(this.textContent.replace(/,/g,"")) || 0; if(v > 0) window.__manualGrand = v; });
 var origBuild = window.buildCurrentInvoiceData;
 window.buildCurrentInvoiceData = function(req){
   var d = origBuild(req); if(!d) return d;
@@ -8279,6 +8283,7 @@ window.buildCurrentInvoiceData = function(req){
   d.vat = d.subtotal * num(settings.vat)/100; d.accessoryVAT=0;
   d.grandTotal = (d.subtotal + d.vat - gDisc) + (d.accessorySubtotal - aDisc);
 }
+var _el = document.getElementById("orderGrandTotal"); var _mv = _el ? parseFloat((_el.value || _el.textContent || "").replace(/,/g,"")) || 0 : 0; if(_mv > 0){ d.grandTotal = _mv; }
   return d;
 };
 var origRender = window.renderInvoice;
@@ -8293,6 +8298,12 @@ else if(data.glassOnly){ data.vat=data.subtotal*num(settings.vat)/100; data.acce
 data.accessorySubtotal=0; data.accessoryDiscount=0; data.grandTotal=data.subtotal+data.vat-data.discount;}
 
 else { data.vat=data.subtotal*num(settings.vat)/100; data.accessoryVAT=0; data.grandTotal=(data.subtotal+data.vat-data.discount)+(data.accessorySubtotal-aDisc);}
+var _el2 = document.getElementById("orderGrandTotal"); var _mv2 = _el2 ? parseFloat((_el2.value || _el2.textContent || "").replace(/,/g,"")) || 0 : 0; if(_mv2 > 0 && !data.accessoryOnly){ data.grandTotal = _mv2; } 
+var _accEl = document.getElementById("orderAccessorySubtotal") || document.getElementById("accessorySubtotal"); var _accV = _accEl ? parseFloat((_accEl.value || _accEl.textContent || "").replace(/,/g,"")) || 0 : 0; if(_accV > 0){ data.accessorySubtotal = _accV; } var _accNet2=0; if(data.accessories) data.accessories.forEach(function(a){ _accNet2+=num(a.total||a.amount||a.subtotal||0); });
+ //if(_accNet2>0) data.accessorySubtotal=_accNet2;
+if(data.accessoryOnly){ data.accessoryVAT=(data.accessorySubtotal-aDisc)*num(settings.vat)/100; data.grandTotal=(data.accessorySubtotal-aDisc)+data.accessoryVAT; }
+data.totalPayable = data.accessoryOnly ? data.grandTotal : data.grandTotal + data.accessorySubtotal - aDisc;
+
     window.__lastInv=data;
   }
   origRender(data);
@@ -8331,6 +8342,140 @@ document.addEventListener('input', function(e){
 });
 }catch(e){ console.log("V5 ERROR",e); }
 })();
-</script>
+// ===== EDIT BULK V6 - EDIT KWA JINA - INAKUBALI HATA ROW TUPU - START =====
+function openEditBulk(){
+  var tables = document.querySelectorAll('table');
+  var bulkTable = null;
+  tables.forEach(function(t){ if(t.querySelector('input, select')) bulkTable = t; });
+  if(!bulkTable){ alert('Hakuna Bulk bado. Weka kwanza.'); return; }
+
+  var rows = [];
+  bulkTable.querySelectorAll('tbody tr, tr').forEach(function(r){
+    if(r.querySelector('input, select')) rows.push(r);
+  });
+  if(rows.length===0){ alert('Hakuna Bulk bado.'); return; }
+
+  var groups = {};
+  rows.forEach(function(r){
+    var inputs = r.querySelectorAll('input, select');
+    var name = inputs[1] ? inputs[1].value.trim() : '';
+    var price = inputs[6] ? inputs[6].value : (inputs[5] ? inputs[5].value : '');
+    if(!name) name = '(Bila Jina)';
+    if(!groups[name]) groups[name] = {price: price, count: 0};
+    groups[name].count++;
+    if(price) groups[name].price = price;
+  });
+
+  var old = document.getElementById('editBulkModal');
+  if(old) old.remove();
+
+  var modal = document.createElement('div');
+  modal.id = 'editBulkModal';
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;overflow:auto;padding:12px;';
+  var html = '<div style="background:#fff;max-width:520px;margin:20px auto;border-radius:16px;padding:14px;">'
+    + '<div style="display:flex;justify-content:space-between;align-items:center;"><b style="color:#0A2342;font-size:16px;">✏️ EDIT BULK - KWA JINA</b><button onclick="document.getElementById(\'editBulkModal\').remove()" style="border:none;background:#eee;border-radius:50%;width:30px;height:30px;font-weight:800;">X</button></div>'
+    + '<p style="font-size:12px;color:#64748B;">Badilisha JINA na UNIT PRICE. Ukisave, JUMA zote zitabadilika pamoja. Inakubali hata row tupu.</p>'
+    + '<div id="editBulkList"></div>'
+    + '<button onclick="saveEditBulkV5()" style="width:100%;background:#0A2342;color:#fff;border:none;padding:13px;border-radius:10px;font-weight:800;margin-top:12px;">💾 SAVE - BADILISHA ZOTE</button>'
+    + '</div>';
+  modal.innerHTML = html;
+  document.body.appendChild(modal);
+  window._bulkEditTable = bulkTable;
+
+  var list = document.getElementById('editBulkList');
+  Object.keys(groups).forEach(function(oldName, idx){
+    var g = groups[oldName];
+    var card = document.createElement('div');
+    card.style.cssText = 'background:#F3F6FA;padding:12px;border-radius:12px;margin-bottom:10px;';
+    card.innerHTML = '<div style="font-size:11px;font-weight:800;color:#0A2342;margin-bottom:6px;">BULK #' + (idx+1) + ' - MISTARI ' + g.count + ' - JINA LA SASA: ' + oldName + '</div>'
+      + '<div style="font-size:11px;font-weight:700;color:#64748B;">JINA / DESCRIPTION</div>'
+      + '<input data-oldname="'+oldName+'" data-field="name" value="'+oldName+'" style="width:100%;padding:10px;border-radius:8px;border:1px solid #ddd;font-size:14px;font-weight:700;box-sizing:border-box;margin-bottom:8px;">'
+      + '<div style="font-size:11px;font-weight:700;color:#64748B;">UNIT PRICE</div>'
+      + '<input data-oldname="'+oldName+'" data-field="price" value="'+g.price+'" type="number" style="width:100%;padding:10px;border-radius:8px;border:1px solid #ddd;font-size:14px;font-weight:700;box-sizing:border-box;">';
+    list.appendChild(card);
+  });
+}
+
+function saveEditBulkV5(){
+  var bulkTable = window._bulkEditTable;
+  if(!bulkTable) return;
+  var rows = [];
+  bulkTable.querySelectorAll('tbody tr, tr').forEach(function(r){
+    if(r.querySelector('input, select')) rows.push(r);
+  });
+
+  var changes = {};
+  document.querySelectorAll('#editBulkList input').forEach(function(inp){
+    var oldName = inp.getAttribute('data-oldname');
+    var field = inp.getAttribute('data-field');
+    if(!changes[oldName]) changes[oldName] = {};
+    changes[oldName][field] = inp.value;
+  });
+
+  rows.forEach(function(r){
+    var inputs = r.querySelectorAll('input, select');
+    var curRaw = inputs[1] ? inputs[1].value.trim() : '';
+    // FIX: Row tupu lazima ilingane na '(Bila Jina)' kama kwenye open
+    var curName = curRaw ? curRaw : '(Bila Jina)';
+    if(changes[curName]){
+      if(inputs[1]) {
+        inputs[1].value = changes[curName].name;
+        inputs[1].dispatchEvent(new Event('input',{bubbles:true}));
+        inputs[1].dispatchEvent(new Event('change',{bubbles:true}));
+      }
+      var priceInput = inputs[6] || inputs[5];
+      if(priceInput){
+        priceInput.value = changes[curName].price;
+        priceInput.dispatchEvent(new Event('input',{bubbles:true}));
+        priceInput.dispatchEvent(new Event('change',{bubbles:true}));
+      }
+    }
+  });
+
+  document.getElementById('editBulkModal').remove();
+  if(typeof calcTotal==='function') calcTotal();
+  if(typeof updateTotals==='function') updateTotals();
+  if(typeof recalc==='function') recalc();
+  alert('Imehifadhiwa! Sasa JUMA zote zimekuwa SELEMANI na bei imebadilika. Angalia chini.');
+}
+// ===== EDIT BULK V6 - EDIT KWA JINA - END =====
+// ===== QTY TOTAL V3 - KILA SEHEMU PEKE YAKE - START =====
+function fixAllQtyTotals(){
+  document.querySelectorAll('table').forEach(function(table){
+    var rows = table.querySelectorAll('tr');
+    var sectionQty = 0;
+    rows.forEach(function(r){
+      var cells = r.querySelectorAll('td, th');
+      var txt = (r.innerText||'').trim().toUpperCase();
+      // Tukifika ACCESSORIES - anza kuhesabu upya kutoka 0
+      if(txt.includes('ACCESSORIES') && cells.length <= 2){
+        sectionQty = 0;
+        return;
+      }
+      // Tukifika SUBTOTAL - andika jumla ya sehemu hii hapa, halafu anza upya
+      if(txt.includes('SUBTOTAL')){
+        if(cells.length >= 5 && cells[4]){
+          cells[4].innerText = sectionQty;
+          cells[4].style.textAlign = 'center';
+          cells[4].style.fontWeight = '800';
+        }
+        sectionQty = 0; // Anza upya kwa sehemu inayofuata
+        return;
+      }
+      if(txt.includes('VAT') || txt.includes('DISCOUNT') || txt.includes('GRAND') || txt.includes('TOTAL PAYABLE')) return;
+      if(txt.includes('S/N') || txt.includes('DESCRIPTION')) return;
+      if(cells.length >= 5){
+        var raw = (cells[4].innerText||'').replace(/[^0-9.\-]/g,'');
+        var v = parseFloat(raw);
+        if(!isNaN(v) && txt !== ''){
+          sectionQty += v;
+        }
+      }
+    });
+  });
+}
+// setInterval(fixAllQtyTotals, 500);
+// document.addEventListener('DOMContentLoaded', function(){ setTimeout(fixAllQtyTotals, 500); });
+// ===== QTY TOTAL V3 - KILA SEHEMU PEKE YAKE - END =====
 </script></body>  
 </html>
