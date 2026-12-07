@@ -4290,7 +4290,8 @@ orderSubtotal+=amount;
   
 });  
   
-let accessorySubtotal=0;  
+let accessorySubtotal=0;
+let accessoryQtyTotal=0;
   
 document.querySelectorAll(".accessory-row")  
 .forEach(function(row,i){  
@@ -4312,7 +4313,7 @@ row.querySelector(".accessoryAmount")
 .textContent=money(amount);  
   
 accessorySubtotal+=amount;  
-  
+accessoryQtyTotal+=qty;
 });  
   
 const vat=  
@@ -4344,6 +4345,7 @@ return{
   
 subtotal:orderSubtotal,  
 accessorySubtotal:accessorySubtotal,  
+accessoryQtyTotal:accessoryQtyTotal,
 vat:vat,  
 discount:discount,  
 grandTotal:grandTotal  
@@ -5510,6 +5512,7 @@ subtotal+=amount;
 });  
   
 let accessorySubtotal=0;  
+let accessoryQtyTotal=0;
   
 document.querySelectorAll("#dbEditAccessoriesBody tr")  
 .forEach(function(row,i){  
@@ -5531,6 +5534,7 @@ row.querySelector(".dbAccessoryAmount")
 .textContent=money(amount);  
   
 accessorySubtotal+=amount;  
+accessoryQtyTotal+=qty;
   
 });  
   
@@ -5571,7 +5575,8 @@ subtotal:subtotal,
 accessorySubtotal:accessorySubtotal,  
 vat:vat,  
 discount:discount,  
-grandTotal:grandTotal  
+grandTotal:grandTotal, 
+accessoryQtyTotal:accessoryQtyTotal 
 };  
   
 }  
@@ -5765,6 +5770,7 @@ result.accessories=accessories;
   
 result.subtotal=totals.subtotal;  
 result.accessorySubtotal=totals.accessorySubtotal;  
+result.accessoryQtyTotal=totals.accessoryQtyTotal;
 result.vat=totals.vat;  
 result.discount=totals.discount;  
 result.grandTotal=totals.grandTotal;  
@@ -7342,7 +7348,7 @@ html+=`
 <td></td>  
 <td></td>  
 <td></td>  
-<td></td>  
+<td>${data.accessoryQtyTotal}</td>
 <td></td>  
   
 <td class="invoice-summary-label">  
@@ -8123,6 +8129,11 @@ if(!window.__glassFixDone2){
 window.__glassFixDone2 = true;
 var _oldGlassFix2 = renderInvoice;
 renderInvoice = function(data){
+if(data && !data.accessoryQtyTotal){
+  var _s = 0;
+  (data.accessories || []).forEach(function(a){ _s += Number(a.qty || 0); });
+  data.accessoryQtyTotal = _s;
+}
   _oldGlassFix2(data);
   setTimeout(function(){
     function norm(t){ return (t||'').replace(/\s+/g,' ').trim().toUpperCase(); }
