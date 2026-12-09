@@ -1234,7 +1234,7 @@ placeholder="Phone number">
 </div>  <div class="summary-row">  
 <strong id="orderVatLabel">VAT</strong>  
 <strong id="orderVAT">0.00</strong>  
-</div>  <div class="summary-row">  
+</div>  <div class="summary-row" id="orderDiscountRow">  
 <strong>DISCOUNT</strong>  
 <strong id="orderDiscount">0.00</strong>  
 </div>  <div class="summary-row">
@@ -2056,6 +2056,7 @@ let savedPassword=localStorage.getItem(PASSWORD_KEY)||DEFAULT_PASSWORD;
 let savedDBPassword=localStorage.getItem(DB_PASSWORD_KEY)||DEFAULT_DB_PASSWORD;  
   
 let currentInvoiceNo=null;  
+document.getElementById("invoiceNo").addEventListener("input",function(){currentInvoiceNo=null;});
 let restoringDraft=false;  
 let autosaveTimer=null;  
   
@@ -2583,6 +2584,7 @@ onclick="removeNonTempered(${i})">×</button>
 }).join("");  
   
 }  
+
   
 function renderAccessoriesCP(){  
   
@@ -2654,21 +2656,26 @@ settings.nonTempered.splice(i,1);
   
 renderNonTemperedCP();  
   
-}  
+}
+function syncAccessoriesCP(){
+settings.accessories.forEach(function(x,i){
+var d=document.getElementById("acd_"+i);
+var p=document.getElementById("acp_"+i);
+if(d)x[0]=d.value;
+if(p)x[1]=parseFloat(p.value)||0;
+});
+} 
   
-function addAccessoryCP(){  
-  
-settings.accessories.push(  
-["NEW ACCESSORY",0]  
-);  
-  
+function addAccessoryCP(){
+syncAccessoriesCP();
+settings.accessories.push(["", ""]);
 renderAccessoriesCP();  
   
 }  
   
-function removeAccessoryCP(i){  
-  
-settings.accessories.splice(i,1);  
+function removeAccessoryCP(i){
+syncAccessoriesCP();
+settings.accessories.splice(i,1);
   
 renderAccessoriesCP();  
   
@@ -4333,6 +4340,7 @@ document.getElementById("orderVAT")
   
 document.getElementById("orderDiscount")  
 .textContent=money(discount);  
+var dr=document.getElementById("orderDiscountRow");if(dr)dr.style.display=discount>0?"":"none";
   
 document.getElementById("orderGrandTotal")  
 .textContent=money(grandTotal);  
@@ -6216,16 +6224,13 @@ var m = String(now.getMonth()+1).padStart(2,"0");
 var d = String(now.getDate()).padStart(2,"0");
 var prefix = y + m + d + "-" + getSellerInitials();
 let seq=1;
-let candidate="";
-while(seq<10000){
-candidate = prefix + seq;
-if(!existing.some(function(x){
-return String(x.invoiceNo)===String(candidate);
-})){
-break;
-}
-seq++;
-}
+existing.forEach(function(x){
+var mm=String(x.invoiceNo||"").match(/(\d+)$/);
+if(mm){var nn=parseInt(mm[1],10);if(nn>=seq)seq=nn+1;}
+});
+var cm=String(currentInvoiceNo||"").match(/(\d+)$/);
+if(cm){var cn=parseInt(cm[1],10);if(cn>=seq)seq=cn+1;}
+let candidate=prefix+seq;
 currentInvoiceNo=candidate;
 return candidate;
 }
@@ -7260,7 +7265,7 @@ VAT
   
 </tr>  
   
-<tr class="invoice-summary-row">  
+<tr class="invoice-summary-row" style="display:${(data.discount||0)>0?'':'none'}">  
   
 <td colspan="6"></td>  
   
