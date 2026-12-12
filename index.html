@@ -6061,9 +6061,7 @@ URL.revokeObjectURL(url);
 toast("DATABASE EXPORTED.");  
   
 }  
-var datePart = y + m + d;
-if(settings.invoiceDateFormat === "YYYY-MM-DD"){ datePart = y + "-" + m + "-" + d; }
-var prefix = datePart + "-" + getSellerInitials();
+
   
 /* =========================================================  
    INVOICE PATTERN  
@@ -7378,7 +7376,7 @@ ${money(data.accessorySubtotal)}
 <tr class="invoice-grand-row">
 <td colspan="6"></td>
 <td class="invoice-summary-label">GRAND TOTAL</td>
-<td class="invoice-grand-number">${money(data.accessoryOnly ? data.grandTotal : data.grandTotal + (data.accessorySubtotal||0))}</td>
+<td class="invoice-grand-number">${money(data.accessoryOnly ? data.grandTotal : data.grandTotal + (data.accessorySubtotal||0) - (data.accessoryDiscount||0))}</td>
 <td></td>
 </tr>
 `;
