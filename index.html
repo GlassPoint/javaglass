@@ -4350,8 +4350,11 @@ document.getElementById("orderGrandTotal")
   
 document.getElementById("accessorySubtotal")  
 .textContent=money(accessorySubtotal);  
-var t=document.getElementById("totalPayableAmount"); if(t) var av=document.getElementById("accessoryVAT"); if(av) av.textContent=money(orderSubtotal==0?accessorySubtotal*num(settings.vat)/100:0); t.textContent=money(grandTotal+accessorySubtotal+(orderSubtotal==0?accessorySubtotal*num(settings.vat)/100:0))
-  
+var t=document.getElementById("totalPayableAmount");
+var av=document.getElementById("accessoryVAT");
+av.textContent=money(orderSubtotal==0?accessorySubtotal*num(settings.vat)/100:0);
+var accDiscount = orderSubtotal==0 ? accessorySubtotal*num(settings.discount)/100 : 0;
+t.textContent=money(orderSubtotal==0 ? accessorySubtotal + accessorySubtotal*num(settings.vat)/100 - accDiscount : grandTotal+accessorySubtotal);
 return{  
   
 subtotal:orderSubtotal,  
@@ -8264,7 +8267,7 @@ window.calculateTotals = function(){
     document.querySelectorAll(".accessory-row").forEach(function(row){ accSub+=cleanNum(row.querySelector(".accessoryQty").value)*cleanNum(row.querySelector(".accessoryPrice").value); });
     var gDisc=getGlassDisc(glassSub);
     var aDisc=getAccDisc(accSub);
-    var vatRate=num(settings.vat); var glassVat=glassSub*vatRate/100; var vatAcc=isAccOnly() ? (accSub-aDisc)*vatRate/100 : 0;
+    var vatRate=num(settings.vat); var glassVat=glassSub*vatRate/100; var vatAcc=isAccOnly() ? accSub*vatRate/100 : 0;
     var grandGlass=(glassSub+glassVat-gDisc);
     var total=isGlassOnly()?grandGlass:isAccOnly()?(accSub-aDisc)+vatAcc:grandGlass+(accSub-aDisc);
     var s=document.getElementById("orderSubtotal"); if(s) s.textContent=fmt(glassSub);
@@ -8289,8 +8292,8 @@ window.buildCurrentInvoiceData = function(req){
   d.glassOnly = isGlassOnly(); d.accessoryOnly = isAccOnly();
   if(d.accessoryOnly){
   d.glass=[]; d.extras=[]; d.subtotal=0; d.discount=0;
-  d.vat=(d.accessorySubtotal-aDisc)*num(settings.vat)/100;
-  d.accessoryVAT = (d.accessorySubtotal - aDisc) * num(settings.vat)/100;
+  d.vat=d.accessorySubtotal*num(settings.vat)/100;
+  d.accessoryVAT = d.accessorySubtotal*num(settings.vat)/100;
   d.grandTotal = (d.accessorySubtotal - aDisc) + d.accessoryVAT;
 } else if(d.glassOnly){
   d.accessories=[]; d.accessorySubtotal=0; d.accessoryDiscount=0; d.accessoryVAT=0;
@@ -8308,7 +8311,7 @@ window.renderInvoice = function(data){
   if(data){
     var aDisc = data.accessoryDiscount || getAccDisc(data.accessorySubtotal||0);
     data.accessoryDiscount = aDisc;
-    if(data.accessoryOnly){ data.accessoryVAT=(data.accessorySubtotal-aDisc)*num(settings.vat)/100;
+if(data.accessoryOnly){ data.accessoryVAT=data.accessorySubtotal*num(settings.vat)/100;
 data.grandTotal=(data.accessorySubtotal-aDisc)+data.accessoryVAT;}
 
 else if(data.glassOnly){ data.vat=data.subtotal*num(settings.vat)/100; data.accessoryVAT=0; data.accessories=[];
@@ -8318,7 +8321,7 @@ else { data.vat=data.subtotal*num(settings.vat)/100; data.accessoryVAT=0; data.g
 var _el2 = document.getElementById("orderGrandTotal"); var _mv2 = _el2 ? parseFloat((_el2.value || _el2.textContent || "").replace(/,/g,"")) || 0 : 0; if(_mv2 > 0 && !data.accessoryOnly){ data.grandTotal = _mv2; } 
 var _accEl = document.getElementById("orderAccessorySubtotal") || document.getElementById("accessorySubtotal"); var _accV = _accEl ? parseFloat((_accEl.value || _accEl.textContent || "").replace(/,/g,"")) || 0 : 0; if(_accV > 0){ data.accessorySubtotal = _accV; } var _accNet2=0; if(data.accessories) data.accessories.forEach(function(a){ _accNet2+=num(a.total||a.amount||a.subtotal||0); });
  //if(_accNet2>0) data.accessorySubtotal=_accNet2;
-if(data.accessoryOnly){ data.accessoryVAT=(data.accessorySubtotal-aDisc)*num(settings.vat)/100; data.grandTotal=(data.accessorySubtotal-aDisc)+data.accessoryVAT; }
+if(data.accessoryOnly){ data.accessoryVAT=data.accessorySubtotal*num(settings.vat)/100; data.grandTotal=(data.accessorySubtotal-aDisc)+data.accessoryVAT; }
 data.totalPayable = data.accessoryOnly ? data.grandTotal : data.grandTotal + data.accessorySubtotal - aDisc;
 
     window.__lastInv=data;
