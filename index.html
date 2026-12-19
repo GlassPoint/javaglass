@@ -8311,8 +8311,8 @@ window.renderInvoice = function(data){
   if(data){
     var aDisc = data.accessoryDiscount || getAccDisc(data.accessorySubtotal||0);
     data.accessoryDiscount = aDisc;
-if(data.accessoryOnly){ data.accessoryVAT=data.accessorySubtotal*num(settings.vat)/100;
-data.grandTotal=(data.accessorySubtotal-aDisc)+data.accessoryVAT;}
+if(data.accessoryOnly){ data.accessoryVAT=data.accessorySubtotal*num(settings.vat)/100; data.vat=data.accessoryVAT;
+data.grandTotal=(data.accessorySubtotal-aDisc)+data.accessoryVAT; }
 
 else if(data.glassOnly){ data.vat=data.subtotal*num(settings.vat)/100; data.accessoryVAT=0; data.accessories=[];
 data.accessorySubtotal=0; data.accessoryDiscount=0; data.grandTotal=data.subtotal+data.vat-data.discount;}
@@ -8321,8 +8321,12 @@ else { data.vat=data.subtotal*num(settings.vat)/100; data.accessoryVAT=0; data.g
 var _el2 = document.getElementById("orderGrandTotal"); var _mv2 = _el2 ? parseFloat((_el2.value || _el2.textContent || "").replace(/,/g,"")) || 0 : 0; if(_mv2 > 0 && !data.accessoryOnly){ data.grandTotal = _mv2; } 
 var _accEl = document.getElementById("orderAccessorySubtotal") || document.getElementById("accessorySubtotal"); var _accV = _accEl ? parseFloat((_accEl.value || _accEl.textContent || "").replace(/,/g,"")) || 0 : 0; if(_accV > 0){ data.accessorySubtotal = _accV; } var _accNet2=0; if(data.accessories) data.accessories.forEach(function(a){ _accNet2+=num(a.total||a.amount||a.subtotal||0); });
  //if(_accNet2>0) data.accessorySubtotal=_accNet2;
-if(data.accessoryOnly){ data.accessoryVAT=data.accessorySubtotal*num(settings.vat)/100; data.grandTotal=(data.accessorySubtotal-aDisc)+data.accessoryVAT; }
-data.totalPayable = data.accessoryOnly ? data.grandTotal : data.grandTotal + data.accessorySubtotal - aDisc;
+if(data.accessoryOnly){ data.accessoryVAT=data.accessorySubtotal*num(settings.vat)/100;
+data.vat=data.accessoryVAT; aDisc=getAccDisc(data.accessorySubtotal); data.accessoryDiscount=aDisc; data.discount=aDisc;
+data.grandTotal=(data.accessorySubtotal-aDisc)+data.accessoryVAT; }
+if(!data.accessoryOnly){ aDisc=getAccDisc(data.accessorySubtotal); data.accessoryDiscount=aDisc; }
+data.totalPayable = data.accessoryOnly ? data.grandTotal : data.grandTotal +
+data.accessorySubtotal - aDisc;
 
     window.__lastInv=data;
   }
@@ -8497,5 +8501,75 @@ function fixAllQtyTotals(){
 // setInterval(fixAllQtyTotals, 500);
 // document.addEventListener('DOMContentLoaded', function(){ setTimeout(fixAllQtyTotals, 500); });
 // ===== QTY TOTAL V3 - KILA SEHEMU PEKE YAKE - END =====
+</script><script>
+(function(){
+  const st=document.createElement('style');
+  st.textContent=
+   '#invoicePaper td{cursor:pointer}'+
+   '#invoicePaper tr.sep-row td{'+
+     'padding:2px 6px!important;height:18px!important;'+
+     'line-height:18px!important;font-size:12px!important;'+
+     'font-weight:bold;text-align:left!important;'+
+     'border:1px solid #000!important;background:#fff!important;'+
+     'outline:none}'+
+   '#sepMenu{position:fixed;z-index:99999;background:#fff;'+
+   'border:2px solid #333;border-radius:10px;padding:6px;display:none}'+
+   '#sepMenu button{border:none;background:#eee;border-radius:8px;'+
+   'font-size:22px;padding:8px 20px;margin:2px;cursor:pointer}';
+  document.head.appendChild(st);
+
+  const menu=document.createElement('div');
+  menu.id='sepMenu';
+  menu.innerHTML='<button type="button" id="sepUp">↑</button>'+
+                 '<button type="button" id="sepDown">↓</button>';
+  document.body.appendChild(menu);
+
+  let targetRow=null;
+
+  function toggleSep(where){
+    if(!targetRow)return;
+    const near=where==='up'?targetRow.previousElementSibling
+                           :targetRow.nextElementSibling;
+    if(near&&near.classList.contains('sep-row')){
+      near.remove();
+    }else{
+      const tr=document.createElement('tr');
+      tr.className='sep-row';
+      tr.innerHTML='<td colspan="'+targetRow.children.length+
+                   '" contenteditable="true"></td>';
+      if(where==='up')targetRow.before(tr);
+      else targetRow.after(tr);
+    }
+    menu.style.display='none';
+    targetRow=null;
+  }
+
+  document.getElementById('sepUp').onclick=function(){toggleSep('up');};
+  document.getElementById('sepDown').onclick=function(){toggleSep('down');};
+
+  document.addEventListener('click',function(e){
+    if(menu.contains(e.target))return;
+    const paper=document.getElementById('invoicePaper');
+    if(!paper||!paper.contains(e.target)){
+      menu.style.display='none';return;
+    }
+    const td=e.target.closest('td');
+    if(!td)return;
+    const tr=td.parentElement;
+
+    // row ya kutenganisha: click = edit, isifutike
+    if(tr.classList.contains('sep-row'))return;
+
+    const txt=td.textContent.trim().replace('.','');
+    if(!/^\d+$/.test(txt))return;
+    if(tr.children.length<4)return;
+
+    targetRow=tr;
+    const r=td.getBoundingClientRect();
+    menu.style.left=Math.max(5,r.left)+'px';
+    menu.style.top=(r.bottom+5)+'px';
+    menu.style.display='block';
+  });
+})();
 </script></body>  
 </html>
