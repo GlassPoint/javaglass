@@ -1,5 +1,63 @@
 <!DOCTYPE html>  <html lang="en">  
-<head>  
+<head>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+var SB_URL='https://ktebpqezyqcdufbslzyu.supabase.co';
+var SB_KEY='sb_publishable_FTXkFZHIajbhIY7NaGidDg_zMsxdIny';
+var sb=window.supabase.createClient(SB_URL,SB_KEY);
+var ready=false,timer=null,lastUpd=null;
+var _set=localStorage.setItem.bind(localStorage);
+var _rem=localStorage.removeItem.bind(localStorage);
+function snap(){var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('sb-')!==0)o[k]=localStorage.getItem(k);}return o;}
+function push(){if(!ready)return;clearTimeout(timer);timer=setTimeout(async function(){
+ var r=await sb.from('app_state').update({data:snap(),updated_at:new Date().toISOString()}).eq('id',1).select('updated_at').single();
+ if(r.data)lastUpd=r.data.updated_at;
+},800);}
+localStorage.setItem=function(k,v){_set(k,v);if(String(k).indexOf('sb-')!==0)push();};
+localStorage.removeItem=function(k){_rem(k);push();};
+var box=document.createElement('div');
+box.style.cssText='position:fixed;inset:0;background:#061426;color:#fff;z-index:999999;display:flex;align-items:center;justify-content:center;font-family:Arial;padding:20px;text-align:center';
+box.innerHTML='<div><h2>JAVA GLASS</h2><p id="sbMsg">Inaunganisha...</p></div>';
+document.documentElement.appendChild(box);
+function showLogin(msg){
+ box.innerHTML='<div style="width:100%;max-width:340px"><h2>JAVA GLASS</h2><p>'+(msg||'Ingia kuendelea ulipoishia')+'</p>'+
+ '<input id="sbEmail" type="email" placeholder="Email" style="width:100%;padding:14px;margin:8px 0;border-radius:8px;border:0">'+
+ '<input id="sbPass" type="password" placeholder="Password" style="width:100%;padding:14px;margin:8px 0;border-radius:8px;border:0">'+
+ '<button id="sbBtn" style="width:100%;padding:14px;border:0;border-radius:8px;background:#2b6cb0;color:#fff;font-weight:bold">INGIA</button></div>';
+ document.getElementById('sbBtn').onclick=async function(){
+  var e=document.getElementById('sbEmail').value.trim();
+  var p=document.getElementById('sbPass').value;
+  var r=await sb.auth.signInWithPassword({email:e,password:p});
+  if(r.error){showLogin('Imekosea: '+r.error.message);return;}
+  box.innerHTML='<div><h2>JAVA GLASS</h2><p>Inachukua data yako...</p></div>';
+  start();
+ };
+}
+async function start(){
+ var s=await sb.auth.getSession();
+ if(!s.data.session){showLogin();return;}
+ var r=await sb.from('app_state').select('data,updated_at').eq('id',1).single();
+ if(r.error){box.innerHTML='<div><h2>JAVA GLASS</h2><p>Hitilafu: '+r.error.message+'</p></div>';return;}
+ lastUpd=r.data.updated_at;
+ var cloud=r.data.data||{};
+ if(Object.keys(cloud).length===0){
+   ready=true;push();
+ }else{
+   var changed=false;
+   Object.keys(cloud).forEach(function(k){if(localStorage.getItem(k)!==cloud[k]){_set(k,cloud[k]);changed=true;}});
+   ready=true;
+   if(changed&&!sessionStorage.getItem('sbReloaded')){sessionStorage.setItem('sbReloaded','1');location.reload();return;}
+ }
+ box.remove();
+ setInterval(async function(){
+   var q=await sb.from('app_state').select('updated_at').eq('id',1).single();
+   if(q.data&&lastUpd&&q.data.updated_at>lastUpd){sessionStorage.removeItem('sbReloaded');location.reload();}
+ },15000);
+}
+start();
+})();
+</script>
 <meta charset="UTF-8">  
 <meta name="viewport" content="width=device-width,initial-scale=1.0">  
 <title>JAVA GLASS LTD | Glass Order System</title>  <link rel="manifest" href="manifest.json"><script>
@@ -8571,5 +8629,230 @@ function fixAllQtyTotals(){
     menu.style.display='block';
   });
 })();
+</script><script>
+/* ===== DB BULK + DB PRINT ===== */
+function dbBulkPrice(type,desc,manual){
+ if(manual!=="")return Number(manual)||0;
+ var key=desc.trim().toLowerCase();
+ if(type==="Tempered"){
+  var t=settings.tempered.find(function(x){return String(x[0]).trim().toLowerCase()===key;});
+  return t?num(t[1]):0;
+ }
+ var n=settings.nonTempered.find(function(x){return String(x[0]).trim().toLowerCase()===key;});
+ if(!n)return 0;
+ if(type==="Polish")return num(n[2]);
+ if(type==="Cut")return num(n[1]);
+ return num(n[1])+num(n[2]);
+}
+function addDbGlassBulk(kind){
+ var desc=document.getElementById("dbBulkDesc").value.trim();
+ var count=parseInt(document.getElementById("dbBulkCount").value)||1;
+ if(count<1)count=1; if(count>100)count=100;
+ var manual=document.getElementById("dbBulkPrice").value.trim();
+ var type=(kind==="Tempered"||kind==="Plain")?"Tempered":"Non-Tempered";
+ var price=dbBulkPrice(kind,desc,manual);
+ var fullDesc=desc;
+ if(desc){
+  if(kind==="Tempered"&&!/tempered$/i.test(desc))fullDesc=desc+" Tempered";
+  if(kind==="Polish"&&!/polish$/i.test(desc))fullDesc=desc+" Polish";
+  if(kind==="Cut"&&!/cut$/i.test(desc))fullDesc=desc+" Cut";
+  if(kind==="Non-Tempered"&&!/non-tempered$/i.test(desc))fullDesc=desc+" Non-Tempered";
+ }
+ for(var i=0;i<count;i++){
+  dbEditorAddGlass(type,{description:fullDesc,width:0,height:0,qty:1,price:price,remark:""});
+ }
+ calculateDatabaseEditorTotals();
+ toast("DB BULK: "+count+" rows zimeongezwa");
+ var rows=document.querySelectorAll("#dbEditGlassBody tr");
+ var last=rows[rows.length-count];
+ if(last)last.querySelector(".dbGlassWidth").focus();
+}
+function printDatabaseRecord(){
+ saveDatabaseEditedRecord();
+ var g=document.getElementById("orderGrandTotal");
+ var a=document.getElementById("accessorySubtotal");
+ var oldG=g?g.textContent:"", oldA=a?a.textContent:"";
+ if(g)g.textContent="0.00";
+ if(a)a.textContent="0.00";
+ previewDatabaseRecordInvoice();
+ setTimeout(function(){
+  printInvoice();
+  setTimeout(function(){
+   if(g)g.textContent=oldG;
+   if(a)a.textContent=oldA;
+   calculateTotals();
+  },500);
+ },600);
+}
+function initDbBulkUI(){
+ if(document.getElementById("dbBulkBox"))return;
+ var body=document.getElementById("dbEditGlassBody");
+ if(!body)return;
+ var editor=body.closest(".db-editor");
+ var box=document.createElement("div");
+ box.id="dbBulkBox";
+ box.style.cssText="background:#fff;border-radius:14px;padding:14px;margin:10px 0;color:#111";
+ box.innerHTML=
+ '<div style="font-weight:900;color:#0A2342;margin-bottom:8px">💎 BULK GLASS ORDER - DATABASE</div>'+
+ '<label style="color:#555">Name / Description</label>'+
+ '<input id="dbBulkDesc" placeholder="Type Glass: 4mm Clear Glass" style="margin-bottom:8px">'+
+ '<div style="display:flex;gap:8px"><div style="flex:1"><label style="color:#555">Count</label><input id="dbBulkCount" type="number" value="10" min="1" max="100"></div>'+
+ '<div style="flex:1"><label style="color:#555">Price (optional)</label><input id="dbBulkPrice" type="number" placeholder="Price"></div></div>'+
+ '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">'+
+ '<button type="button" onclick="addDbGlassBulk(\'Plain\')">+ PLAIN BULK</button>'+
+ '<button type="button" onclick="addDbGlassBulk(\'Tempered\')">+ TEMPERED BULK</button>'+
+ '<button type="button" onclick="addDbGlassBulk(\'Non-Tempered\')">+ NON-TEMPERED BULK</button>'+
+ '<button type="button" onclick="addDbGlassBulk(\'Polish\')">+ POLISH BULK</button>'+
+ '<button type="button" onclick="addDbGlassBulk(\'Cut\')">+ CUT BULK</button></div>'+
+ '<div style="font-size:10px;color:#666;margin-top:6px">Price ukiacha wazi, inachukua ya Control Panel. Ukijaza, inatumia yako.</div>';
+ var wrap=editor.querySelector(".table-wrap");
+ editor.insertBefore(box,wrap);
+ var view=document.getElementById("dbEditView");
+ var actions=view.querySelectorAll(".cp-actions");
+ var last=actions[actions.length-1];
+ var btn=document.createElement("button");
+ btn.type="button";btn.className="btn-green";
+ btn.textContent="🖨️ SAVE + PRINT INVOICE";
+ btn.onclick=printDatabaseRecord;
+ last.appendChild(btn);
+}
+document.addEventListener("DOMContentLoaded",initDbBulkUI);
+setTimeout(initDbBulkUI,600);
+</script><script>
+/* ===== DB FULL EDITOR (format ya nje) ===== */
+function stripGlassSuffix(d){
+ d=String(d||"").trim();
+ var changed=true;
+ while(changed){
+  changed=false;
+  [" Tempered"," Non-Tempered"," Polish"," Cut"].forEach(function(s){
+   if(d.toLowerCase().endsWith(s.toLowerCase())){d=d.slice(0,-s.length).trim();changed=true;}
+  });
+ }
+ return d;
+}
+function openDbInFullEditor(){
+ var data=collectDatabaseEditedRecord();
+ if(!data)return;
+ if(!confirm("FUNGUA KWENYE FULL EDITOR?\n\nInvoice: "+data.invoiceNo+"\nOrder unayoendelea nayo itahifadhiwa pembeni, hutaipoteza."))return;
+ try{
+  var cur=localStorage.getItem(DRAFT_KEY);
+  if(cur)localStorage.setItem("JG_BACKUP_DRAFT",cur);
+ }catch(e){}
+ closeDatabase();
+ document.getElementById("customerName").value=data.customerName||"";
+ document.getElementById("customerID").value=data.customerID||"";
+ document.getElementById("invoiceNo").value=data.invoiceNo||"";
+ currentInvoiceNo=data.invoiceNo||null;
+ document.getElementById("countryCode").value=data.countryCode||"+255";
+ document.getElementById("customerPhone").value=data.customerPhone||"";
+ document.getElementById("customerTIN").value=data.customerTIN||"";
+ document.getElementById("sellerTIN").value=data.sellerTIN||"";
+ document.getElementById("customerAddress").value=data.customerAddress||"";
+ document.getElementById("workDays").value=data.workingDays||"";
+ document.getElementById("orderBody").innerHTML="";
+ document.getElementById("extraRows").innerHTML="";
+ document.getElementById("accessoryRows").innerHTML="";
+ document.getElementById("dbEditGlassBody").innerHTML="";
+ document.getElementById("dbEditExtras").innerHTML="";
+ document.getElementById("dbEditAccessoriesBody").innerHTML="";
+ var glass=(data.glass||[]).slice().reverse();
+ if(!glass.length)addGlass("Tempered",true);
+ glass.forEach(function(g){
+  var row=addGlass(g.type==="Non-Tempered"?"Non-Tempered":"Tempered",true);
+  row.querySelector(".description").value=stripGlassSuffix(g.description);
+  row.querySelector(".width").value=g.width||"";
+  row.querySelector(".height").value=g.height||"";
+  row.querySelector(".qty").value=g.qty||1;
+  row.querySelector(".remark").value=g.remark||"";
+  var desc=String(g.description||"");
+  var proc=g.process||(/polish$/i.test(desc)?"POLISH":/cut$/i.test(desc)?"CUT":null);
+  if(proc&&g.type==="Non-Tempered"){
+   applyGlassPrice(row);
+   var sel=row.querySelector(".nonTempProcess");
+   if(sel)sel.value=proc;
+  }
+  row.querySelector(".unitPrice").value=g.price||"";
+  row.dataset.manualPrice="1";
+ });
+ (data.extras||[]).forEach(function(x){
+  addExtra(x.description||"CUT OUT");
+  var rows=document.querySelectorAll("#extraRows .extra-row");
+  var r=rows[rows.length-1];
+  r.querySelector(".extraQty").value=x.qty||1;
+  r.querySelector(".extraPrice").value=x.price||0;
+ });
+ (data.accessories||[]).forEach(function(x){
+  addAccessory();
+  var rows=document.querySelectorAll("#accessoryRows .accessory-row");
+  var r=rows[rows.length-1];
+  r.querySelector(".accessoryDescription").value=x.description||"";
+  r.querySelector(".accessoryQty").value=x.qty||1;
+  r.querySelector(".accessoryPrice").value=x.price||0;
+ });
+ var dt=document.getElementById("discountTypeOrder");
+ var di=document.getElementById("discountInputOrder");
+ if(dt)dt.value="percent";
+ if(di)di.value=data.discountPercent||"";
+ var dat=document.getElementById("discountTypeAcc");
+ var dai=document.getElementById("discountInputAcc");
+ if(dat)dat.value="amount";
+ if(dai)dai.value=data.accessoryDiscount||"";
+ var go=document.getElementById("glassOnlyMode");
+ var ao=document.getElementById("accessoryOnlyMode");
+ if(go)go.checked=!!data.glassOnly;
+ if(ao)ao.checked=!!data.accessoryOnly;
+ updatePhonePreview();
+ calculateTotals();
+ saveDraft();
+ showRestoreBtn();
+ window.scrollTo({top:0,behavior:"smooth"});
+ toast("DB RECORD IMEFUNGUKA: "+data.invoiceNo+" - Generate ita-update record hii hii");
+}
+function showRestoreBtn(){
+ if(document.getElementById("restoreOrderBtn"))return;
+ if(!localStorage.getItem("JG_BACKUP_DRAFT"))return;
+ var b=document.createElement("button");
+ b.id="restoreOrderBtn";b.type="button";
+ b.textContent="↩ RESTORE ORDER YANGU";
+ b.style.cssText="position:fixed;left:10px;bottom:10px;z-index:99998;background:#f59342;color:#111;padding:12px 14px;border-radius:24px;font-weight:900;box-shadow:0 6px 18px rgba(0,0,0,.4)";
+ b.onclick=function(){
+  if(!confirm("Rudisha order uliyokuwa unaendelea nayo? Hakikisha ume-Generate hii ya DB kwanza."))return;
+  var bak=localStorage.getItem("JG_BACKUP_DRAFT");
+  if(bak)localStorage.setItem(DRAFT_KEY,bak);
+  localStorage.removeItem("JG_BACKUP_DRAFT");
+  location.reload();
+ };
+ document.body.appendChild(b);
+}
+function initDbFullBtn(){
+ var view=document.getElementById("dbEditView");
+ if(!view||document.getElementById("dbFullBtn"))return;
+ var actions=view.querySelectorAll(".cp-actions");
+ var last=actions[actions.length-1];
+ var btn=document.createElement("button");
+ btn.id="dbFullBtn";btn.type="button";btn.className="btn-orange";
+ btn.textContent="✏️ OPEN FULL EDITOR (FORMAT YA NJE)";
+ btn.onclick=openDbInFullEditor;
+ last.insertBefore(btn,last.firstChild);
+}
+setTimeout(function(){initDbFullBtn();showRestoreBtn();},700);
+</script><script>
+/* ===== FIX RESTORE ORDER ===== */
+setInterval(function(){
+ var b=document.getElementById("restoreOrderBtn");
+ if(!b||b.dataset.fixed)return;
+ b.dataset.fixed="1";
+ b.onclick=function(){
+  if(!confirm("Rudisha order uliyokuwa unaendelea nayo? Hakikisha ume-Generate hii ya DB kwanza."))return;
+  var bak=localStorage.getItem("JG_BACKUP_DRAFT");
+  if(!bak){alert("Hakuna order iliyohifadhiwa.");return;}
+  restoringDraft=true;
+  localStorage.setItem(DRAFT_KEY,bak);
+  localStorage.removeItem("JG_BACKUP_DRAFT");
+  b.textContent="⏳ INARUDISHA...";
+  setTimeout(function(){location.reload();},1300);
+ };
+},500);
 </script></body>  
 </html>
