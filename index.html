@@ -1,61 +1,96 @@
 <!DOCTYPE html>  <html lang="en">  
 <head>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 (function(){
-var SB_URL='https://ktebpqezyqcdufbslzyu.supabase.co';
-var SB_KEY='sb_publishable_FTXkFZHIajbhIY7NaGidDg_zMsxdIny';
-var sb=window.supabase.createClient(SB_URL,SB_KEY);
-var ready=false,timer=null,lastUpd=null;
+firebase.initializeApp({
+ apiKey:"AIzaSyB4LwsoDZULSzUqS36mzvKaiCnkQnFLJww",
+ authDomain:"java-glass.firebaseapp.com",
+ projectId:"java-glass",
+ storageBucket:"java-glass.firebasestorage.app",
+ messagingSenderId:"761162310426",
+ appId:"1:761162310426:web:fab63fbd69854c633a02a3"
+});
+var auth=firebase.auth(),db=firebase.firestore();
+var ref=db.collection('app_state').doc('main');
+var ready=false,timer=null,lastUpd=Number(sessionStorage.getItem('fbLast')||0);
+var me=sessionStorage.getItem('fbMe');
+if(!me){me=Math.random().toString(36).slice(2);sessionStorage.setItem('fbMe',me);}
 var _set=localStorage.setItem.bind(localStorage);
 var _rem=localStorage.removeItem.bind(localStorage);
-function snap(){var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('sb-')!==0)o[k]=localStorage.getItem(k);}return o;}
-function push(){if(!ready)return;clearTimeout(timer);timer=setTimeout(async function(){
- var r=await sb.from('app_state').update({data:snap(),updated_at:new Date().toISOString()}).eq('id',1).select('updated_at').single();
- if(r.data)lastUpd=r.data.updated_at;
-},800);}
-localStorage.setItem=function(k,v){_set(k,v);if(String(k).indexOf('sb-')!==0)push();};
-localStorage.removeItem=function(k){_rem(k);push();};
+function mine(k){return k&&k.indexOf('sb-')!==0&&k.indexOf('firebase:')!==0;}
+function snap(){var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(mine(k))o[k]=localStorage.getItem(k);}return o;}
+function pushNow(){
+ if(!ready||!auth.currentUser)return;
+ var now=Date.now();lastUpd=now;sessionStorage.setItem('fbLast',now);
+ ref.set({data:snap(),updatedAt:now,writer:me}).catch(function(e){console.warn(e);});
+}
+function push(){if(!ready)return;clearTimeout(timer);timer=setTimeout(pushNow,800);}
+window.__fbPush=pushNow;
+localStorage.setItem=function(k,v){_set(k,v);if(mine(String(k)))push();};
+localStorage.removeItem=function(k){_rem(k);if(mine(String(k)))push();};
 var box=document.createElement('div');
 box.style.cssText='position:fixed;inset:0;background:#061426;color:#fff;z-index:999999;display:flex;align-items:center;justify-content:center;font-family:Arial;padding:20px;text-align:center';
-box.innerHTML='<div><h2>JAVA GLASS</h2><p id="sbMsg">Inaunganisha...</p></div>';
+box.innerHTML='<div><h2>JAVA GLASS</h2><p>Inaunganisha...</p></div>';
 document.documentElement.appendChild(box);
-function showLogin(msg){
+setTimeout(function(){
+ if(box.parentNode&&box.textContent.indexOf('INGIA')===-1&&localStorage.getItem('JG_ACTIVE_ORDER')){
+  box.remove();
+  var bar=document.createElement('div');
+  bar.textContent='⚠️ OFFLINE MODE - Internet ikirudi itasync.';
+  bar.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99997;background:#f59342;color:#111;font-weight:900;font-size:12px;text-align:center;padding:8px';
+  document.body.appendChild(bar);setTimeout(function(){bar.remove();},6000);
+ }
+},6000);
+function showLogin(msg){ 
+if(!box.parentNode)document.documentElement.appendChild(box);
+started=false;
  box.innerHTML='<div style="width:100%;max-width:340px"><h2>JAVA GLASS</h2><p>'+(msg||'Ingia kuendelea ulipoishia')+'</p>'+
- '<input id="sbEmail" type="email" placeholder="Email" style="width:100%;padding:14px;margin:8px 0;border-radius:8px;border:0">'+
- '<input id="sbPass" type="password" placeholder="Password" style="width:100%;padding:14px;margin:8px 0;border-radius:8px;border:0">'+
- '<button id="sbBtn" style="width:100%;padding:14px;border:0;border-radius:8px;background:#2b6cb0;color:#fff;font-weight:bold">INGIA</button></div>';
- document.getElementById('sbBtn').onclick=async function(){
-  var e=document.getElementById('sbEmail').value.trim();
-  var p=document.getElementById('sbPass').value;
-  var r=await sb.auth.signInWithPassword({email:e,password:p});
-  if(r.error){showLogin('Imekosea: '+r.error.message);return;}
-  box.innerHTML='<div><h2>JAVA GLASS</h2><p>Inachukua data yako...</p></div>';
-  start();
+ '<input id="fbEmail" type="email" placeholder="Email" style="width:100%;padding:14px;margin:8px 0;border-radius:8px;border:0">'+
+ '<input id="fbPass" type="password" placeholder="Password" style="width:100%;padding:14px;margin:8px 0;border-radius:8px;border:0">'+
+ '<button id="fbBtn" style="width:100%;padding:14px;border:0;border-radius:8px;background:#2b6cb0;color:#fff;font-weight:bold">INGIA</button></div>';
+ document.getElementById('fbBtn').onclick=function(){
+  var e=document.getElementById('fbEmail').value.trim();
+  var p=document.getElementById('fbPass').value;
+  auth.signInWithEmailAndPassword(e,p).catch(function(err){showLogin('Imekosea: '+err.message);});
  };
 }
-async function start(){
- var s=await sb.auth.getSession();
- if(!s.data.session){showLogin();return;}
- var r=await sb.from('app_state').select('data,updated_at').eq('id',1).single();
- if(r.error){box.innerHTML='<div><h2>JAVA GLASS</h2><p>Hitilafu: '+r.error.message+'</p></div>';return;}
- lastUpd=r.data.updated_at;
- var cloud=r.data.data||{};
- if(Object.keys(cloud).length===0){
-   ready=true;push();
- }else{
-   var changed=false;
-   Object.keys(cloud).forEach(function(k){if(localStorage.getItem(k)!==cloud[k]){_set(k,cloud[k]);changed=true;}});
-   ready=true;
-   if(changed&&!sessionStorage.getItem('sbReloaded')){sessionStorage.setItem('sbReloaded','1');location.reload();return;}
- }
- box.remove();
- setInterval(async function(){
-   var q=await sb.from('app_state').select('updated_at').eq('id',1).single();
-   if(q.data&&lastUpd&&q.data.updated_at>lastUpd){sessionStorage.removeItem('sbReloaded');location.reload();}
- },15000);
+function applyCloud(cloud){
+ var changed=false;
+ Object.keys(cloud||{}).forEach(function(k){
+  if(localStorage.getItem(k)!==cloud[k]){_set(k,cloud[k]);changed=true;}
+ });
+ return changed;
 }
-start();
+var started=false;
+auth.onAuthStateChanged(function(user){
+ if(!user){showLogin();return;}
+ if(started)return;started=true;
+ box.innerHTML='<div><h2>JAVA GLASS</h2><p>Inachukua data yako...</p></div>';
+ ref.get().then(function(doc){
+  if(!doc.exists){ready=true;pushNow();}
+  else{
+   var d=doc.data();lastUpd=d.updatedAt||0;sessionStorage.setItem('fbLast',lastUpd);
+   var changed=applyCloud(d.data);
+   ready=true;
+   if(changed&&sessionStorage.getItem('fbReloaded')!=String(lastUpd)){
+    sessionStorage.setItem('fbReloaded',String(lastUpd));location.reload();return;
+   }
+  }
+  box.remove();
+  ref.onSnapshot(function(s){
+   if(!s.exists)return;
+   var d=s.data();
+   if(d.writer===me||!d.updatedAt||d.updatedAt<=lastUpd)return;
+   lastUpd=d.updatedAt;sessionStorage.setItem('fbLast',lastUpd);
+   if(applyCloud(d.data)){sessionStorage.removeItem('fbReloaded');location.reload();}
+  });
+ }).catch(function(e){
+  box.innerHTML='<div><h2>JAVA GLASS</h2><p>Hitilafu: '+e.message+'</p></div>';
+ });
+});
 })();
 </script>
 <meta charset="UTF-8">  
@@ -7241,7 +7276,7 @@ html+=`
   
 <td>${i+1}</td>  
   
-<td class="desc">  
+<td class="desc">
 ${esc(x.description)}  
 </td>  
   
@@ -7273,7 +7308,7 @@ html+=`
   
 <td class="na">NA</td>  
   
-<td class="desc">  
+<td class="desc" contenteditable="true">  
 ${esc(x.description)}  
 </td>  
   
@@ -8854,5 +8889,387 @@ setInterval(function(){
   setTimeout(function(){location.reload();},1300);
  };
 },500);
+</script><script>
+(function(){
+ var extraIds=["discountTypeOrder","discountInputOrder","discountTypeAcc","discountInputAcc","bulkDesc","bulkCount","bulkPrice","bulkRemark"];
+ function collectExtra(){
+  var o={};
+  extraIds.forEach(function(id){var e=document.getElementById(id);if(e)o[id]=e.value;});
+  var g=document.getElementById("glassOnlyMode"),a=document.getElementById("accessoryOnlyMode");
+  o.glassOnly=!!(g&&g.checked);o.accessoryOnly=!!(a&&a.checked);
+  return o;
+ }
+ function applyExtra(o){
+  if(!o)return;
+  extraIds.forEach(function(id){var e=document.getElementById(id);if(e&&o[id]!==undefined)e.value=o[id];});
+  var g=document.getElementById("glassOnlyMode"),a=document.getElementById("accessoryOnlyMode");
+  if(g)g.checked=!!o.glassOnly;
+  if(a)a.checked=!!o.accessoryOnly;
+  calculateTotals();
+ }
+ var origSave=window.saveDraft;
+ window.saveDraft=function(){
+  origSave();
+  try{
+   var raw=localStorage.getItem(DRAFT_KEY);
+   if(!raw)return;
+   var d=JSON.parse(raw);d.extra=collectExtra();
+   localStorage.setItem(DRAFT_KEY,JSON.stringify(d));
+  }catch(e){}
+ };
+ extraIds.concat(["glassOnlyMode","accessoryOnlyMode"]).forEach(function(id){
+  var e=document.getElementById(id);
+  if(e){e.addEventListener("input",scheduleDraftSave);e.addEventListener("change",scheduleDraftSave);}
+ });
+ setTimeout(function(){
+  try{var d=JSON.parse(localStorage.getItem(DRAFT_KEY)||"null");if(d)applyExtra(d.extra);}catch(e){}
+ },800);
+ function pushNow(){try{window.saveDraft();if(window.__fbPush)window.__fbPush();}catch(e){}}
+ window.addEventListener("pagehide",pushNow);
+ document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState==="hidden")pushNow();
+ });
+ window.addEventListener("online",function(){
+  if(typeof toast==="function")toast("🌐 Internet imerudi, inasync...");
+ });
+})();
+</script><div id="pinLock" style="display:none;position:fixed;inset:0;background:#111;z-index:99999;color:#fff;text-align:center;padding-top:120px;font-family:sans-serif">
+  <h2>Weka PIN</h2>
+  <p>Umkaa dakika 5 bila kugusa mfumo</p>
+  <input id="pinInput" type="password" inputmode="numeric" placeholder="PIN" style="font-size:24px;padding:12px;width:200px;text-align:center;border-radius:8px;border:none">
+  <br><br>
+  <button id="pinBtn" style="font-size:20px;padding:12px 40px;border-radius:8px;border:none;background:#0a7;color:#fff">Fungua</button>
+  <p id="pinMsg" style="color:#f66"></p>
+</div>
+
+<script>
+(function(){
+  var PIN_TIME = 15 * 60 * 1000;
+var LOGOUT_TIME = 30 * 60 * 1000;
+  var pinTimer = null, logoutTimer = null, locked = false;
+
+  function lock(){
+    if(locked) return;
+    locked = true;
+    document.getElementById('pinLock').style.display = 'block';
+    document.getElementById('pinInput').value = '';
+    document.getElementById('pinMsg').textContent = '';
+    setTimeout(function(){ document.getElementById('pinInput').focus(); }, 100);
+  }
+
+  function unlock(){
+    locked = false;
+    document.getElementById('pinLock').style.display = 'none';
+    resetTimers();
+  }
+
+  function doLogout(){
+    locked = false;
+    document.getElementById('pinLock').style.display = 'none';
+    clearTimeout(pinTimer); clearTimeout(logoutTimer);
+    firebase.auth().signOut();
+  }
+
+  function resetTimers(){
+    if(!firebase.auth().currentUser) return;
+    clearTimeout(pinTimer); clearTimeout(logoutTimer);
+    if(!locked) pinTimer = setTimeout(lock, PIN_TIME);
+    logoutTimer = setTimeout(doLogout, LOGOUT_TIME);
+  }
+
+  ['click','touchstart','keydown','mousemove'].forEach(function(ev){
+    document.addEventListener(ev, function(){
+      if(firebase.auth().currentUser) resetTimers();
+    }, true);
+  });
+
+  firebase.auth().onAuthStateChanged(function(user){
+    if(user){ resetTimers(); }
+    else { clearTimeout(pinTimer); clearTimeout(logoutTimer); }
+  });
+
+  document.getElementById('pinBtn').onclick = function(){
+    var entered = document.getElementById('pinInput').value.trim();
+    firebase.firestore().collection('security').doc('main').get()
+    .then(function(doc){
+      if(doc.exists && String(doc.data().pin) === entered){ unlock(); }
+      else { document.getElementById('pinMsg').textContent = 'PIN si sahihi'; }
+    })
+    .catch(function(e){
+      document.getElementById('pinMsg').textContent = 'Imeshindwa kusoma PIN: ' + e.message;
+    });
+  };
+
+  document.getElementById('pinInput').addEventListener('keydown', function(e){
+    if(e.key === 'Enter') document.getElementById('pinBtn').click();
+  });
+})();
+</script><script>
+/* ===== DOLLAR PRICE - BILA EXCHANGE RATE ===== */
+document.addEventListener('input',function(e){
+  var t=e.target;
+  if(t.classList && t.classList.contains('unitPrice')){
+    var row=t.closest('.glass-row');
+    if(row) row.dataset.manualPrice="1";
+  }
+},true);
+
+var _origApplyGlassPrice=window.applyGlassPrice;
+window.applyGlassPrice=function(row){
+  var p=row.querySelector('.unitPrice');
+  if(row.dataset.manualPrice==="1" && p && p.value!=="") return;
+  if(p && p.value==="") delete row.dataset.manualPrice;
+  return _origApplyGlassPrice(row);
+};
+var _origUpdateNonTemp=window.updateNonTemperedPrice;
+window.updateNonTemperedPrice=function(row){
+  var p=row.querySelector('.unitPrice');
+  if(row.dataset.manualPrice==="1" && p && p.value!==""){ calculateTotals(); return; }
+  return _origUpdateNonTemp(row);
+};
+
+setInterval(function(){
+  document.querySelectorAll('.unitPrice,#bulkPrice,.accessoryPrice,.extraPrice,.dbGlassPrice,.dbAccessoryPrice,#dbBulkPrice').forEach(function(el){
+    el.setAttribute('step','any');
+    el.setAttribute('inputmode','decimal');
+  });
+},500);
+
+var _origRenderUSD=window.renderInvoice;
+window.renderInvoice=function(data){
+  _origRenderUSD(data);
+  setTimeout(function(){
+    document.querySelectorAll('#invoicePaper th').forEach(function(th){
+      if(th.textContent.trim()==='UNIT PRICE') th.textContent='UNIT PRICE (USD)';
+      if(th.textContent.trim()==='AMOUNT') th.textContent='AMOUNT (USD)';
+    });
+    document.querySelectorAll('#invoiceGlassRows tr').forEach(function(r){
+      var txt=(r.textContent||'').toUpperCase();
+      if(txt.indexOf('TOTAL PAYABLE')!==-1 || txt.indexOf('GRAND TOTAL')!==-1){
+        var cs=r.querySelectorAll('td');
+        if(cs.length>=8 && cs[7].textContent.indexOf('USD')===-1)
+          cs[7].textContent='USD '+cs[7].textContent.trim();
+      }
+    });
+  },450);
+};
+</script><script>
+/* ===== CURRENCY CONVERTER USD <-> TZS ===== */
+(function(){
+var cur='TZS';localStorage.setItem('JG_CURRENCY','TZS');
+var rate=parseFloat(localStorage.getItem('JG_RATE'))||0;
+var rateManual=localStorage.getItem('JG_RATE_MANUAL')==='1';
+window.JG_CURRENCY=function(){return cur;};
+
+function save(){localStorage.setItem('JG_CURRENCY',cur);if(rate)localStorage.setItem('JG_RATE',rate);localStorage.setItem('JG_RATE_MANUAL',rateManual?'1':'0');}
+function fmtRate(){return rate?('1 USD = '+rate.toLocaleString()+' TZS'):'';}
+
+var gen=document.querySelector('.generate');
+if(!gen||document.getElementById('currencyBox'))return;
+var box=document.createElement('div');
+box.id='currencyBox';
+box.style.cssText='margin:12px 0;padding:12px;border:2px solid #f59342;border-radius:12px;background:#fff;color:#111';
+box.innerHTML=
+ '<div style="font-weight:900;margin-bottom:8px">💱 CURRENCY: <span id="curNow"></span></div>'+
+ '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
+ '<button type="button" id="btnToUSD" style="flex:1;padding:13px;border:none;border-radius:10px;background:#0B5ED7;color:#fff;font-weight:900">PRICE TO USD $</button>'+
+ '<button type="button" id="btnToTZS" style="flex:1;padding:13px;border:none;border-radius:10px;background:#20b66b;color:#fff;font-weight:900">PRICE TO TZS</button></div>'+
+ '<div style="display:flex;gap:8px;margin-top:10px;align-items:center">'+
+ '<label style="font-size:12px;font-weight:800;color:#111">RATE (1 USD = ? TZS)</label>'+
+ '<input id="rateInput" type="number" step="any" inputmode="decimal" style="flex:1;padding:10px;border-radius:8px;border:1.5px solid #ccc;color:#111;font-weight:800">'+
+ '<button type="button" id="rateOnline" style="padding:10px;border:none;border-radius:8px;background:#f59342;color:#111;font-weight:900">🌐 ONLINE</button></div>'+
+ '<div id="rateStatus" style="font-size:11px;color:#555;margin-top:6px"></div>';
+gen.parentNode.insertBefore(box,gen);
+
+var rateInput=document.getElementById('rateInput');
+var status=document.getElementById('rateStatus');
+function refreshUI(){
+ document.getElementById('curNow').textContent=cur;
+ rateInput.value=rate||'';
+ status.textContent=fmtRate()+(rate?(rateManual?' (umeweka mwenyewe)':' (online)'): ' - inatafuta rate online...');
+ var bu=document.getElementById('btnToUSD'),bt=document.getElementById('btnToTZS');
+ bu.disabled=(cur==='USD');bt.disabled=(cur==='TZS');
+ bu.style.opacity=bu.disabled?.4:1;bt.style.opacity=bt.disabled?.4:1;
+}
+function fetchRate(){
+ status.textContent='Inachukua rate online...';
+fetch('https://script.google.com/macros/s/AKfycbyHRx2dRdLwodgplL7484F3F_2UTpYlx3DhIxlzqixHm-i6WxSAZuPTUeLU6OzYveu84w/exec').then(function(r){return r.json();}).then(function(d){
+if(d&&d.rate){rate=Math.round(d.rate*100)/100;rateManual=false;save();refreshUI();}
+else status.textContent='Rate online haikupatikana, weka mwenyewe.';
+}).catch(function(){status.textContent='Hakuna internet ya rate, tumia uliyoweka au weka mwenyewe.';refreshUI();});
+}
+rateInput.addEventListener('change',function(){
+ var v=parseFloat(rateInput.value);
+ if(v>0){rate=v;rateManual=true;save();refreshUI();toast('RATE IMEWEKWA: '+fmtRate());}
+});
+document.getElementById('rateOnline').onclick=fetchRate;
+
+function convertValue(v,to){
+ if(!v)return v;
+ return to==='USD'?Math.round((v/rate)*10000)/10000:Math.round(v*rate);
+}
+function convertAll(to){
+ if(to===cur)return;
+ if(!rate||rate<=0){alert('Weka RATE kwanza au bonyeza ONLINE');return;}
+ document.querySelectorAll('.unitPrice,.extraPrice,.accessoryPrice,#bulkPrice').forEach(function(el){
+  var v=parseFloat(el.value);if(v>0)el.value=convertValue(v,to);
+ });
+ ['discountInputOrder','discountInputAcc'].forEach(function(id){
+  var inp=document.getElementById(id);
+  var ty=document.getElementById(id==='discountInputOrder'?'discountTypeOrder':'discountTypeAcc');
+  if(inp&&ty&&ty.value==='amount'){var v=parseFloat(inp.value);if(v>0)inp.value=convertValue(v,to);}
+ });
+ cur=to;save();refreshUI();
+ calculateTotals();saveDraft();
+ toast('BEI ZOTE SASA NI '+cur+' ('+fmtRate()+')');
+}
+document.getElementById('btnToUSD').onclick=function(){convertAll('USD');};
+document.getElementById('btnToTZS').onclick=function(){convertAll('TZS');};
+
+/* Bei za Control Panel ni TZS: ukiwa USD zigawanywe zenyewe */
+var _a=window.applyGlassPrice;
+window.applyGlassPrice=function(row){
+ var p=row.querySelector('.unitPrice');
+ var manual=row.dataset.manualPrice==='1'&&p&&p.value!=='';
+ _a(row);
+ if(cur==='USD'&&!manual&&p&&parseFloat(p.value)>0)p.value=convertValue(parseFloat(p.value),'USD');
+};
+var _u=window.updateNonTemperedPrice;
+window.updateNonTemperedPrice=function(row){
+ var p=row.querySelector('.unitPrice');
+ var manual=row.dataset.manualPrice==='1'&&p&&p.value!=='';
+ _u(row);
+ if(cur==='USD'&&!manual&&p&&parseFloat(p.value)>0){p.value=convertValue(parseFloat(p.value),'USD');calculateTotals();}
+};
+var _e=window.addExtra;
+window.addExtra=function(type){
+ _e(type);
+ if(cur==='USD'){
+  var rows=document.querySelectorAll('#extraRows .extra-row');
+  var r=rows[rows.length-1];
+  if(r){var p=r.querySelector('.extraPrice');if(parseFloat(p.value)>0)p.value=convertValue(parseFloat(p.value),'USD');calculateTotals();}
+ }
+};
+document.addEventListener('change',function(e){
+ if(cur==='USD'&&e.target.classList&&e.target.classList.contains('accessoryDescription')){
+  var row=e.target.closest('.accessory-row');
+  setTimeout(function(){
+   if(!row)return;var p=row.querySelector('.accessoryPrice');
+   var v=parseFloat(p.value);
+   if(v>1000){p.value=convertValue(v,'USD');calculateTotals();saveDraft();}
+  },60);
+ }
+});
+
+/* Invoice itoke kwa currency uliyochagua */
+var _b=window.buildCurrentInvoiceData;
+window.buildCurrentInvoiceData=function(req){
+ var d=_b(req);if(d){d.currency=cur;d.rate=rate;}return d;
+};
+var _r=window.renderInvoice;
+window.renderInvoice=function(data){
+ _r(data);
+ var c=(data&&data.currency)||cur;
+ setTimeout(function(){
+  document.querySelectorAll('#invoicePaper th').forEach(function(th){
+   var t=th.textContent.trim();
+   if(t.indexOf('UNIT PRICE')===0)th.textContent='UNIT PRICE ('+c+')';
+   if(t.indexOf('AMOUNT')===0)th.textContent='AMOUNT ('+c+')';
+  });
+  document.querySelectorAll('#invoiceGlassRows tr').forEach(function(r){
+   var txt=(r.textContent||'').toUpperCase();
+   if(txt.indexOf('TOTAL PAYABLE')!==-1||txt.indexOf('GRAND TOTAL')!==-1){
+    var cs=r.querySelectorAll('td');
+    if(cs.length>=8)cs[7].textContent=c+' '+cs[7].textContent.replace(/^(USD|TZS)\s*/,'').trim();
+   }
+  });
+ },650);
+};
+
+refreshUI();
+if(!rateManual)fetchRate();
+})();
+</script><script>
+/* ===== CURRENCY LABELS $ / TZS KILA SEHEMU ===== */
+(function(){
+function cur(){return localStorage.getItem('JG_CURRENCY')||'TZS';}
+function sym(){return cur()==='USD'?'$':'';}
+
+var _calc=window.calculateTotals;
+window.calculateTotals=function(){
+ var r=_calc();
+ ['orderSubtotal','orderVAT','orderDiscount','orderGrandTotal','accessorySubtotal','accessoryVAT','totalPayableAmount'].forEach(function(id){
+  var el=document.getElementById(id);
+  if(el&&el.textContent.trim()&&el.textContent.indexOf(sym())===-1)
+   el.textContent=sym()+' '+el.textContent.trim();
+ });
+ return r;
+};
+
+function labels(){
+ var s=sym();
+ document.querySelectorAll('.order-table th').forEach(function(th){
+  var t=th.textContent.trim();
+  if(t.indexOf('UNIT PRICE')===0)th.textContent='UNIT PRICE'+(s?' ('+s+')':'');
+  if(t.indexOf('AMOUNT')===0)th.textContent='AMOUNT'+(s?' ('+s+')':'');
+ });
+ var bp=document.getElementById('bulkPrice');
+ if(bp){var lb=bp.parentElement.querySelector('label');if(lb)lb.textContent='Price ('+s+')';}
+ [['orderSubtotal','SUBTOTAL'],['orderDiscount','DISCOUNT'],['orderGrandTotal','GRAND TOTAL'],['accessorySubtotal','SUBTOTAL'],['accessoryVAT','VAT'],['totalPayableAmount','GRAND TOTAL']].forEach(function(p){
+  var el=document.getElementById(p[0]);
+  if(el){var lab=el.parentElement.querySelector('strong');if(lab&&lab!==el)lab.textContent=p[1]+' ('+s+')';}
+ });
+ var vl=document.getElementById('orderVatLabel');
+ if(vl&&vl.textContent.indexOf(s)===-1)vl.textContent=vl.textContent+' ('+s+')';
+ ['discountTypeOrder','discountTypeAcc'].forEach(function(id){
+  var sel=document.getElementById(id);
+  if(sel){var op=sel.querySelector('option[value="amount"]');if(op)op.textContent=cur()+' - Kiwango';}
+ });
+}
+setInterval(labels,700);labels();
+setTimeout(function(){try{calculateTotals();}catch(e){}},800);
+
+/* ONLINE ichukue rate ya Google */
+var ob=document.getElementById('rateOnline');
+if(ob)ob.addEventListener('click',function(){
+try{fetchRate();}catch(e){}
+});
+var rs=document.getElementById('rateStatus');
+if(rs&&!document.getElementById('rateSourceLink')){
+ var a=document.createElement('a');
+a.id='rateSourceLink';a.href='https://www.google.com/search?q=1+USD+to+TZS';a.target='_blank';
+ a.textContent='🔎 Thibitisha rate kwenye source ';
+ a.style.cssText='display:block;margin-top:4px;font-size:11px;font-weight:800;color:#0B5ED7';
+ rs.parentNode.insertBefore(a,rs.nextSibling);
+}
+
+/* $ kwenye invoice: unit price, amount na totals */
+var _r=window.renderInvoice;
+window.renderInvoice=function(data){
+ _r(data);
+ var c=(data&&data.currency)||cur();
+ var s=c==='USD'?'$':'';
+ setTimeout(function(){
+  document.querySelectorAll('#invoicePaper th').forEach(function(th){
+   var t=th.textContent.trim();
+   if(t.indexOf('UNIT PRICE')===0)th.textContent='UNIT PRICE'+(s?' ('+s+')':'');
+   if(t.indexOf('AMOUNT')===0)th.textContent='AMOUNT'+(s?' ('+s+')':'');
+  });
+  document.querySelectorAll('#invoiceGlassRows tr').forEach(function(r){
+   var cs=r.querySelectorAll('td');
+   if(cs.length>=8){
+    [6,7].forEach(function(i){
+     var v=cs[i].textContent.trim();
+     if(v&&/^[0-9]/.test(v))cs[i].textContent=s+' '+v;
+    });
+   }else if(cs.length>=3){
+    var last=cs[cs.length-2];
+    var v=last.textContent.trim();
+    if(v&&/^[0-9]/.test(v))last.textContent=s+' '+v;
+   }
+  });
+ },800);
+};
+})();
 </script></body>  
 </html>
