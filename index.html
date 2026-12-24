@@ -8944,7 +8944,7 @@ setInterval(function(){
 
 <script>
 (function(){
-  var PIN_TIME = 15 * 60 * 1000;
+  var PIN_TIME = 1 * 60 * 1000;
 var LOGOUT_TIME = 30 * 60 * 1000;
   var pinTimer = null, logoutTimer = null, locked = false;
 
@@ -9056,7 +9056,7 @@ window.renderInvoice=function(data){
 </script><script>
 /* ===== CURRENCY CONVERTER USD <-> TZS ===== */
 (function(){
-var cur='TZS';localStorage.setItem('JG_CURRENCY','TZS');
+var cur=localStorage.getItem('JG_CURRENCY')||'TZS';
 var rate=parseFloat(localStorage.getItem('JG_RATE'))||0;
 var rateManual=localStorage.getItem('JG_RATE_MANUAL')==='1';
 window.JG_CURRENCY=function(){return cur;};
@@ -9270,6 +9270,809 @@ window.renderInvoice=function(data){
   });
  },800);
 };
+})();
+</script><script>
+/* ===== FIX 6: SAHIHISHA CELLS ZA SUBTOTAL/VAT/GRAND KWENYE INVOICE ===== */
+(function(){
+function n(v){return parseFloat(String(v||'').replace(/[^0-9.\-]/g,''))||0;}
+function fmt(v){return v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+var manGlass=null, manAcc=null;
+
+document.addEventListener('input',function(e){
+  if(e.target.id==='orderGrandTotal') manGlass=n(e.target.textContent);
+  else if(e.target.id==='accessorySubtotal') manAcc=n(e.target.textContent);
+  else if(e.target.closest && e.target.closest('.glass-row,.accessory-row,.extra-row')){
+    manGlass=null; manAcc=null;
+  }
+},true);
+
+function amountCell(r){
+  var cs=r.querySelectorAll('td');
+  return cs.length>=2 ? cs[cs.length-2] : null;
+}
+
+var _render=window.renderInvoice;
+window.renderInvoice=function(data){
+  _render(data);
+  var d=data||{};
+  setTimeout(function(){
+    var cur=(d.currency==='USD')?'$ ':'';
+    var vatRate=(typeof settings!=='undefined')?n(settings.vat):18;
+    var accSub=(manAcc!==null)?manAcc:(d.accessorySubtotal||0);
+    var rows=document.querySelectorAll('#invoiceGlassRows tr');
+    var seenAcc=false, grandRows=[];
+    rows.forEach(function(r){
+      var txt=(r.textContent||'').toUpperCase();
+      var cs=r.querySelectorAll('td');
+      if(txt.indexOf('ACCESSORIES')!==-1 && cs.length<=2){ seenAcc=true; return; }
+      var cell=amountCell(r);
+      if(!cell) return;
+      if((seenAcc||d.accessoryOnly) && txt.indexOf('SUBTOTAL')!==-1){
+        cell.textContent=cur+fmt(accSub);
+      }
+      if((seenAcc||d.accessoryOnly) && txt.indexOf('VAT')!==-1){
+        cell.textContent=cur+fmt(accSub*vatRate/100);
+      }
+      if(txt.indexOf('GRAND TOTAL')!==-1 || txt.indexOf('TOTAL PAYABLE')!==-1){
+        grandRows.push(r);
+      }
+    });
+    if(grandRows.length && manGlass!==null && !d.accessoryOnly && grandRows.length>1){
+      var c=amountCell(grandRows[0]);
+      if(c) c.textContent=cur+fmt(manGlass);
+    }
+    if(grandRows.length){
+      var total;
+      if(d.accessoryOnly) total=accSub+accSub*vatRate/100-(d.accessoryDiscount||0);
+      else if(d.glassOnly) total=(manGlass!==null)?manGlass:(d.grandTotal||0);
+      else total=((manGlass!==null)?manGlass:((d.subtotal||0)+(d.vat||0)-(d.discount||0)))
+                 +accSub-(d.accessoryDiscount||0);
+      var last=amountCell(grandRows[grandRows.length-1]);
+      if(last) last.textContent=cur+fmt(total);
+    }
+  },1200);
+};
+
+/* Screen: VAT ya accessories na GRAND TOTAL nyeusi zifuate edit yako */
+setInterval(function(){
+  if(manAcc===null && manGlass===null) return;
+  var vatRate=(typeof settings!=='undefined')?n(settings.vat):18;
+  var cur=(localStorage.getItem('JG_CURRENCY')==='USD')?'$ ':'';
+  var av=document.getElementById('accessoryVAT');
+  var tp=document.getElementById('totalPayableAmount');
+  var g=document.getElementById('orderGrandTotal');
+  var a=document.getElementById('accessorySubtotal');
+  var accOnly=document.getElementById('accessoryOnlyMode');
+  var glassOnly=document.getElementById('glassOnlyMode');
+  var gv=(manGlass!==null)?manGlass:n(g&&g.textContent);
+  var accV=(manAcc!==null)?manAcc:n(a&&a.textContent);
+  if(av && manAcc!==null) av.textContent=cur+fmt(accV*vatRate/100);
+  if(tp){
+    if(accOnly&&accOnly.checked) tp.textContent=cur+fmt(accV+accV*vatRate/100);
+    else if(glassOnly&&glassOnly.checked) tp.textContent=cur+fmt(gv);
+    else tp.textContent=cur+fmt(gv+accV);
+  }
+},700);
+})();
+</script><script>
+/* ===== FIX 9: MUUNDO WA TICK, ONLINE INAONEKANA YOTE, FIXED INAFANYA KAZI ===== */
+(function(){
+var onlineRate=0;
+function rateInput(){return document.getElementById('rateInput');}
+function fixedInput(){return document.getElementById('fixedRateInput');}
+function fixedVal(){var f=fixedInput();return f?(parseFloat(f.value)||0):0;}
+function statusEl(){return document.getElementById('rateStatus');}
+
+function showOnline(){
+  var r=rateInput(), s=statusEl(), v=fixedVal();
+  if(r && onlineRate>0 && document.activeElement!==r) r.value=onlineRate;
+  if(s && onlineRate>0){
+    s.textContent='🌐 Online: '+onlineRate.toLocaleString()+' TZS'
+      +(v>0?'  |  🔴 Fixed: '+v.toLocaleString()+' inafanya kazi':'');
+  }
+}
+function setInternalToFixed(){
+  var r=rateInput(), v=fixedVal();
+  if(r && v>0){
+    r.value=v;
+    r.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  setTimeout(showOnline,150);
+}
+function fetchOnline(){
+  fetch('https://script.google.com/macros/s/AKfycbyHRx2dRdLwodgplL7484F3F_2UTpYlx3DhIxlzqixHm-i6WxSAZuPTUeLU6OzYveu84w/exec')
+  .then(function(r){return r.json();})
+  .then(function(d){
+    if(d&&d.rate){ onlineRate=Math.round(d.rate*100)/100; showOnline(); }
+  }).catch(function(){});
+}
+
+function fixLayout(box){
+  var r=rateInput();
+  if(!r) return;
+  var row=r.parentNode;
+  if(row){
+    row.style.display='flex';
+    row.style.alignItems='center';
+    row.style.gap='8px';
+    row.style.flexWrap='nowrap';
+  }
+  var label=row?row.querySelector('label'):null;
+  if(label){
+    label.textContent='RATE (1 USD = ? TZS)';
+    label.style.fontSize='12px';
+    label.style.fontWeight='800';
+    label.style.color='#111';
+    label.style.whiteSpace='nowrap';
+    label.style.flex='0 1 auto';
+  }
+  r.style.flex='1 1 110px';
+  r.style.minWidth='110px';
+  r.style.width='110px';
+  r.style.padding='10px';
+  r.style.fontSize='15px';
+  r.style.fontWeight='800';
+  var btn=document.getElementById('rateOnline');
+  if(btn){
+    btn.style.flex='0 0 auto';
+    btn.style.padding='10px 12px';
+    btn.style.whiteSpace='nowrap';
+  }
+}
+
+function ensure(){
+  var boxes=document.querySelectorAll('#currencyBox');
+  if(!boxes.length||!rateInput()) return;
+  var box=boxes[boxes.length-1];
+  fixLayout(box);
+  var div=document.getElementById('fixedRateBox');
+  if(div && div.parentNode!==box) box.appendChild(div);
+  if(!div){
+    div=document.createElement('div');
+    div.id='fixedRateBox';
+    div.style.cssText='display:flex;gap:8px;margin-top:10px;align-items:center;padding:10px;border:3px solid red;border-radius:10px;background:#fff5f5';
+    div.innerHTML=
+     '<label style="font-size:12px;font-weight:900;color:red">🔴 FIXED RATE YANGU</label>'+
+     '<input id="fixedRateInput" type="number" step="any" inputmode="decimal" placeholder="2900" style="flex:1;min-width:80px;padding:11px;border-radius:8px;border:2px solid red;color:#111;font-weight:900;font-size:16px">'+
+     '<button type="button" id="fixedRateClear" style="padding:11px;border:none;border-radius:8px;background:red;color:#fff;font-weight:900">ONDOA</button>';
+    box.appendChild(div);
+    var inp=fixedInput();
+    var saved=parseFloat(localStorage.getItem('JG_FIXED_RATE'))||0;
+    if(saved>0){ inp.value=saved; setInternalToFixed(); }
+    inp.addEventListener('change',function(){
+      var v=parseFloat(inp.value)||0;
+      if(v>0){
+        localStorage.setItem('JG_FIXED_RATE',v);
+        setInternalToFixed();
+        if(typeof toast==='function') toast('FIXED RATE INAFANYA KAZI: '+v);
+      }
+    });
+    document.getElementById('fixedRateClear').onclick=function(){
+      inp.value='';
+      localStorage.removeItem('JG_FIXED_RATE');
+      fetchOnline();
+      if(typeof toast==='function') toast('FIXED RATE IMEONDOLEWA');
+    };
+  }
+}
+
+document.addEventListener('click',function(e){
+  if(e.target.id==='rateOnline'){
+    e.preventDefault(); e.stopImmediatePropagation();
+    fetchOnline();
+    return;
+  }
+  if(e.target.id==='btnToUSD' || e.target.id==='btnToTZS'){
+    if(fixedVal()>0) setInternalToFixed();
+  }
+},true);
+
+document.addEventListener('change',function(e){
+  if(e.target.classList && (e.target.classList.contains('description') ||
+     e.target.classList.contains('accessoryDescription') ||
+     e.target.classList.contains('glassType'))){
+    if(fixedVal()>0) setTimeout(setInternalToFixed,80);
+  }
+},true);
+
+setInterval(function(){ ensure(); showOnline(); },1000);
+ensure();
+fetchOnline();
+setInterval(fetchOnline,5*60*1000);
+})();
+</script><script>
+/* ===== FIX 10: DISCOUNT IHESABIWE KWENYE SUBTOTAL ULIYO-EDIT (USD TU) ===== */
+(function(){
+function n(v){return parseFloat(String(v||'').replace(/[^0-9.\-]/g,''))||0;}
+function fmt(v){return v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+var manAcc=null, manGlass=null;
+
+document.addEventListener('input',function(e){
+  if(e.target.id==='accessorySubtotal') manAcc=n(e.target.textContent);
+  else if(e.target.id==='orderGrandTotal') manGlass=n(e.target.textContent);
+  else if(e.target.closest && e.target.closest('.glass-row,.accessory-row,.extra-row')){
+    manAcc=null; manGlass=null;
+  }
+},true);
+
+function discountInfo(kind){
+  var ids = kind==='acc'
+    ? ['accessoryDiscountType','accDiscountType','discountTypeAccessories']
+    : ['discountType','glassDiscountType'];
+  var vids = kind==='acc'
+    ? ['accessoryDiscountValue','accDiscountValue','accessoryDiscount','discountValueAccessories']
+    : ['discountValue','glassDiscountValue','discountAmount'];
+  var typeEl=null, valEl=null, i;
+  for(i=0;i<ids.length;i++){ typeEl=document.getElementById(ids[i]); if(typeEl) break; }
+  for(i=0;i<vids.length;i++){ valEl=document.getElementById(vids[i]); if(valEl) break; }
+  if(!typeEl || !valEl){
+    var sels=[].slice.call(document.querySelectorAll('select')).filter(function(s){
+      return /percent|%/i.test(s.value+' '+s.textContent);
+    });
+    var s = kind==='acc' ? sels[sels.length-1] : sels[0];
+    if(s){
+      typeEl=typeEl||s;
+      if(!valEl){
+        var scope=s.closest('div,section');
+        for(i=0;i<4 && scope && !valEl;i++){
+          valEl=scope.querySelector('input[type="number"],input:not([type])');
+          scope=scope.parentElement;
+        }
+      }
+    }
+  }
+  if(!valEl) return {percent:false,value:0};
+  var isPercent = typeEl ? /percent|%/i.test(typeEl.value) : false;
+  return {percent:isPercent, value:n(valEl.value)};
+}
+function discountOn(base,kind){
+  var d=discountInfo(kind);
+  return d.percent ? base*d.value/100 : d.value;
+}
+
+/* Screen: USD tu */
+setInterval(function(){
+  if(localStorage.getItem('JG_CURRENCY')!=='USD') return;
+  if(manAcc===null && manGlass===null) return;
+  var vatRate=(typeof settings!=='undefined')?n(settings.vat):18;
+  var cur='$ ';
+  var tp=document.getElementById('totalPayableAmount');
+  var g=document.getElementById('orderGrandTotal');
+  var a=document.getElementById('accessorySubtotal');
+  var av=document.getElementById('accessoryVAT');
+  var accOnly=document.getElementById('accessoryOnlyMode');
+  var glassOnly=document.getElementById('glassOnlyMode');
+  var gv=(manGlass!==null)?manGlass:n(g&&g.textContent);
+  var accV=(manAcc!==null)?manAcc:n(a&&a.textContent);
+  if(av && manAcc!==null) av.textContent=cur+fmt(accV*vatRate/100);
+  if(!tp) return;
+  if(accOnly&&accOnly.checked){
+    tp.textContent=cur+fmt(accV+accV*vatRate/100-discountOn(accV,'acc'));
+  }else if(glassOnly&&glassOnly.checked){
+    tp.textContent=cur+fmt(gv);
+  }else{
+    tp.textContent=cur+fmt(gv+accV-discountOn(accV,'acc'));
+  }
+},800);
+
+/* Invoice: USD tu */
+var _render=window.renderInvoice;
+window.renderInvoice=function(data){
+  _render(data);
+  var d=data||{};
+  setTimeout(function(){
+    if(d.currency!=='USD') return;
+    var cur='$ ';
+    var vatRate=(typeof settings!=='undefined')?n(settings.vat):18;
+    var accSub=(manAcc!==null)?manAcc:(d.accessorySubtotal||0);
+    var accDisc=discountOn(accSub,'acc');
+    var rows=document.querySelectorAll('#invoiceGlassRows tr');
+    var grandRows=[];
+    rows.forEach(function(r){
+      var txt=(r.textContent||'').toUpperCase();
+      var cs=r.querySelectorAll('td');
+      if(cs.length<2) return;
+      var cell=cs[cs.length-2];
+      if(txt.indexOf('DISCOUNT')!==-1 && txt.indexOf('ACCESSORIES')!==-1){
+        cell.textContent=cur+fmt(accDisc);
+      }
+      if(txt.indexOf('GRAND TOTAL')!==-1 || txt.indexOf('TOTAL PAYABLE')!==-1){
+        grandRows.push(r);
+      }
+    });
+    if(grandRows.length){
+      var total;
+      if(d.accessoryOnly){
+        total=accSub+accSub*vatRate/100-accDisc;
+      }else if(d.glassOnly){
+        total=(manGlass!==null)?manGlass:(d.grandTotal||0);
+      }else{
+        total=((manGlass!==null)?manGlass:((d.subtotal||0)+(d.vat||0)-(d.discount||0)))
+              +accSub-accDisc;
+      }
+      var cs=grandRows[grandRows.length-1].querySelectorAll('td');
+      cs[cs.length-2].textContent=cur+fmt(total);
+    }
+  },1450);
+};
+})();
+</script><script>
+/* ===== FIX 11: MISHALE ISIONGEZE WALA KUPUNGUZA NAMBA, ISAFIRI TU ===== */
+(function(){
+function fields(){
+  return [].slice.call(document.querySelectorAll(
+    'input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled])'
+  )).filter(function(el){
+    return el.offsetParent!==null;
+  });
+}
+function move(el,dir){
+  var list=fields();
+  var i=list.indexOf(el);
+  var next=list[i+dir];
+  if(next){
+    next.focus();
+    if(next.select) try{ next.select(); }catch(e){}
+  }
+}
+
+document.addEventListener('keydown',function(e){
+  var el=e.target;
+  if(!el || !el.matches || !el.matches('input, select, textarea')) return;
+
+  if(e.key==='ArrowUp'){
+    e.preventDefault();
+    move(el,-1);
+  }
+  else if(e.key==='ArrowDown'){
+    e.preventDefault();
+    move(el,1);
+  }
+  else if(e.key==='ArrowLeft' && el.type==='number'){
+    /* Caret ikiwa mwanzo kabisa, rudi field iliyopita */
+    if(el.selectionStart===0 && el.selectionEnd===0){
+      e.preventDefault();
+      move(el,-1);
+    }
+  }
+  else if(e.key==='ArrowRight' && el.type==='number'){
+    /* Caret ikiwa mwisho kabisa, nenda field inayofuata */
+    var len=(el.value||'').length;
+    if(el.selectionStart===len && el.selectionEnd===len){
+      e.preventDefault();
+      move(el,1);
+    }
+  }
+},true);
+
+/* Ficha pia vile vitufe vidogo vya kuongeza/kupunguza ndani ya box */
+var style=document.createElement('style');
+style.textContent=
+ 'input[type=number]::-webkit-inner-spin-button,'+
+ 'input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}'+
+ 'input[type=number]{-moz-appearance:textfield;appearance:textfield}';
+document.head.appendChild(style);
+})();
+</script><script>
+/* ===== FIX 12: UKIRUDI UKUTE CURRENCY ULIYOACHA, BEI ISIPUNGUE TENA ===== */
+(function(){
+function saved(){ return localStorage.getItem('JG_CURRENCY')||'TZS'; }
+
+function paintButtons(){
+  var cur=saved();
+  var usd=document.getElementById('btnToUSD');
+  var tzs=document.getElementById('btnToTZS');
+  if(usd){
+    usd.style.opacity = cur==='USD' ? '1' : '0.55';
+    usd.style.outline = cur==='USD' ? '3px solid #16a34a' : 'none';
+  }
+  if(tzs){
+    tzs.style.opacity = cur==='TZS' ? '1' : '0.55';
+    tzs.style.outline = cur==='TZS' ? '3px solid #16a34a' : 'none';
+  }
+}
+
+/* Ulinzi: ukiwa tayari USD, kubonyeza USD tena kusigawanye bei */
+document.addEventListener('click',function(e){
+  if(e.target.id==='btnToUSD'){
+    if(saved()==='USD'){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if(typeof toast==='function') toast('TAYARI UPO USD, BEI HAIJABADILIKA');
+      paintButtons();
+      return;
+    }
+    localStorage.setItem('JG_CURRENCY','USD');
+  }
+  if(e.target.id==='btnToTZS'){
+    if(saved()==='TZS'){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if(typeof toast==='function') toast('TAYARI UPO TSH, BEI HAIJABADILIKA');
+      paintButtons();
+      return;
+    }
+    localStorage.setItem('JG_CURRENCY','TZS');
+  }
+  setTimeout(paintButtons,200);
+},true);
+
+/* Ukirudi kwenye mfumo, rudisha muonekano wa currency uliyoacha.
+   Hatubonyezi kitufe, kwa hiyo bei haigawanywi wala kuzidishwa. */
+var tries=0;
+var iv=setInterval(function(){
+  paintButtons();
+  tries++;
+  if(tries>10) clearInterval(iv);
+},500);
+paintButtons();
+})();
+</script><script>
+/* ===== FIX 14: BEI YA ASILI HAIBADILIKI, INAYOBADILIKA NI YA UPANDE MWINGINE ===== */
+(function(){
+var SEL='.unitPrice,.accessoryPrice,.extraPrice,#bulkPrice';
+function cur(){return localStorage.getItem('JG_CURRENCY')||'TZS';}
+function rate(){
+  var f=document.getElementById('fixedRateInput');
+  var fv=f?(parseFloat(f.value)||0):0;
+  if(fv>0)return fv;
+  var r=document.getElementById('rateInput');
+  return r?(parseFloat(r.value)||0):0;
+}
+function anchor(el,value,baseCur){
+  el.dataset.baseValue=value;
+  el.dataset.baseCur=baseCur;
+}
+function display(el){
+  var base=parseFloat(el.dataset.baseValue);
+  if(!(base>0))return;
+  var bc=el.dataset.baseCur||cur();
+  var rt=rate();
+  if(bc===cur()) el.value=base;
+  else if(rt>0) el.value = bc==='TZS'
+    ? Math.round((base/rt)*10000)/10000
+    : Math.round(base*rt);
+}
+function refreshAll(){
+  document.querySelectorAll(SEL).forEach(display);
+  if(typeof calculateTotals==='function')calculateTotals();
+  if(typeof saveDraft==='function')saveDraft();
+}
+
+document.addEventListener('input',function(e){
+  if(e.target.matches && e.target.matches(SEL)){
+    var v=parseFloat(e.target.value);
+    if(v>0)anchor(e.target,v,cur());
+    else{delete e.target.dataset.baseValue;delete e.target.dataset.baseCur;}
+  }
+},true);
+
+document.addEventListener('change',function(e){
+  if(e.target.classList && (e.target.classList.contains('description')||
+     e.target.classList.contains('accessoryDescription')||
+     e.target.classList.contains('glassType'))){
+    setTimeout(function(){
+      var row=e.target.closest('.glass-row,.accessory-row');
+      if(!row)return;
+      var p=row.querySelector('.unitPrice,.accessoryPrice');
+      if(!p)return;
+      var v=parseFloat(p.value);
+      if(v>0){
+        anchor(p, cur()==='USD' ? v*rate() : v, 'TZS');
+        display(p);
+        if(typeof calculateTotals==='function')calculateTotals();
+      }
+    },120);
+  }
+},true);
+
+document.addEventListener('click',function(e){
+  if(e.target.id!=='btnToUSD' && e.target.id!=='btnToTZS')return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  var to=e.target.id==='btnToUSD'?'USD':'TZS';
+  var from=(to==='USD')?'TZS':'USD';
+  document.querySelectorAll(SEL).forEach(function(el){
+    if(!el.dataset.baseValue){
+      var v=parseFloat(el.value);
+      if(v>0)anchor(el,v,from);
+    }
+  });
+  localStorage.setItem('JG_CURRENCY',to);
+  var cn=document.getElementById('curNow');
+  if(cn)cn.textContent=to;
+  var bu=document.getElementById('btnToUSD'),bt=document.getElementById('btnToTZS');
+  if(bu){bu.disabled=(to==='USD');bu.style.opacity=bu.disabled?.4:1;}
+  if(bt){bt.disabled=(to==='TZS');bt.style.opacity=bt.disabled?.4:1;}
+  refreshAll();
+  if(typeof toast==='function')toast('BEI SASA NI '+to+' (RATE '+rate().toLocaleString()+')');
+},true);
+
+var lastRate=0;
+setInterval(function(){
+  var rt=rate();
+  if(rt>0 && lastRate>0 && rt!==lastRate)refreshAll();
+  if(rt>0)lastRate=rt;
+},700);
+
+if(typeof openDbInFullEditor==='function'){
+  var _open=openDbInFullEditor;
+  window.openDbInFullEditor=function(){
+    _open();
+    setTimeout(function(){
+      document.querySelectorAll(SEL).forEach(function(el){
+        var v=parseFloat(el.value);
+        if(v>0)anchor(el,v,'TZS');
+      });
+      refreshAll();
+    },300);
+  };
+}
+
+if(typeof buildCurrentInvoiceData==='function'){
+  var _build=buildCurrentInvoiceData;
+  window.buildCurrentInvoiceData=function(req){
+    var d=_build(req);
+    if(d){d.currency=cur();d.rate=rate();}
+    return d;
+  };
+}
+if(typeof renderInvoice==='function'){
+  var _render=renderInvoice;
+  window.renderInvoice=function(data){
+    if(data && !data.currency)data.currency='TZS';
+    _render(data);
+  };
+}
+
+setTimeout(function(){
+  document.querySelectorAll(SEL).forEach(function(el){
+    var v=parseFloat(el.value);
+    if(v>0 && !el.dataset.baseValue)anchor(el,v,cur());
+  });
+},1000);
+})();
+</script><script>
+/* ===== FIX 15: BEI YA ACCESSORY ITAMBULIKE KWA MUUNDO WA ROW ===== */
+(function(){
+function cur(){return localStorage.getItem('JG_CURRENCY')||'TZS';}
+function rate(){
+  var f=document.getElementById('fixedRateInput');
+  var fv=f?(parseFloat(f.value)||0):0;
+  if(fv>0)return fv;
+  var r=document.getElementById('rateInput');
+  return r?(parseFloat(r.value)||0):0;
+}
+function priceEls(){
+  var list=[];
+  document.querySelectorAll('.glass-row .unitPrice').forEach(function(el){list.push(el);});
+  document.querySelectorAll('.accessory-row').forEach(function(row){
+    var nums=row.querySelectorAll('input[type="number"]');
+    if(nums.length)list.push(nums[nums.length-1]);
+  });
+  document.querySelectorAll('.extra-row .extraPrice,#bulkPrice').forEach(function(el){list.push(el);});
+  return list;
+}
+function isPrice(el){return priceEls().indexOf(el)!==-1;}
+function display(el){
+  var base=parseFloat(el.dataset.baseValue);
+  if(!(base>0))return;
+  var bc=el.dataset.baseCur||cur();
+  var rt=rate();
+  if(bc===cur())el.value=base;
+  else if(rt>0)el.value=bc==='TZS'
+    ?Math.round((base/rt)*10000)/10000
+    :Math.round(base*rt);
+}
+function refreshAll(){
+  priceEls().forEach(display);
+  if(typeof calculateTotals==='function')calculateTotals();
+  if(cur()==='TZS'){
+    ['orderSubtotal','orderVAT','orderDiscount','orderGrandTotal',
+     'accessorySubtotal','accessoryVAT','totalPayableAmount'].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el)el.textContent=el.textContent.replace(/^\$\s*/,'');
+    });
+  }
+  if(typeof saveDraft==='function')saveDraft();
+}
+
+/* Bei unayoandika mwenyewe ndiyo ya asili */
+document.addEventListener('input',function(e){
+  if(isPrice(e.target)){
+    var v=parseFloat(e.target.value);
+    if(v>0){e.target.dataset.baseValue=v;e.target.dataset.baseCur=cur();}
+  }
+},true);
+
+/* Bei ya catalogue / DB ni TZS */
+document.addEventListener('change',function(e){
+  var row=e.target.closest?e.target.closest('.glass-row,.accessory-row'):null;
+  if(!row)return;
+  setTimeout(function(){
+    var nums=row.querySelectorAll('input[type="number"]');
+    var p=row.querySelector('.unitPrice')||(nums.length?nums[nums.length-1]:null);
+    if(!p)return;
+    var v=parseFloat(p.value);
+    if(!(v>0))return;
+    var base;
+    if(cur()==='USD' && v<1000)base=v*rate();
+    else base=v;
+    p.dataset.baseValue=base;
+    p.dataset.baseCur='TZS';
+    display(p);
+    refreshAll();
+  },150);
+},true);
+
+/* Baada ya kubadilisha currency, onyesha bei kwa anchor */
+document.addEventListener('click',function(e){
+  if(e.target.id==='btnToUSD'||e.target.id==='btnToTZS'){
+    var to=e.target.id==='btnToUSD'?'USD':'TZS';
+    var from=(to==='USD')?'TZS':'USD';
+    priceEls().forEach(function(el){
+      if(!el.dataset.baseValue){
+        var v=parseFloat(el.value);
+        if(v>0){el.dataset.baseValue=v;el.dataset.baseCur=from;}
+      }
+    });
+    setTimeout(refreshAll,80);
+  }
+  if(e.target.id==='fixedRateClear')setTimeout(refreshAll,300);
+},true);
+
+/* Rate ikibadilika, upande usio wa asili uhesabiwe upya */
+var lastRate=0;
+setInterval(function(){
+  var rt=rate();
+  if(rt>0&&lastRate>0&&rt!==lastRate)refreshAll();
+  if(rt>0)lastRate=rt;
+},700);
+})();
+</script><script>
+/* ===== FIX 16: VITUFE VISIZIMWE, BEI IFUATE CURRENCY ILIYOPO ===== */
+(function(){
+function cur(){return localStorage.getItem('JG_CURRENCY')||'TZS';}
+function rate(){
+  var f=document.getElementById('fixedRateInput');
+  var fv=f?(parseFloat(f.value)||0):0;
+  if(fv>0)return fv;
+  var r=document.getElementById('rateInput');
+  return r?(parseFloat(r.value)||0):0;
+}
+function priceEls(){
+  var list=[];
+  document.querySelectorAll('.glass-row .unitPrice').forEach(function(el){list.push(el);});
+  document.querySelectorAll('.accessory-row').forEach(function(row){
+    var nums=row.querySelectorAll('input[type="number"]');
+    if(nums.length)list.push(nums[nums.length-1]);
+  });
+  document.querySelectorAll('.extra-row .extraPrice,#bulkPrice').forEach(function(el){list.push(el);});
+  return list;
+}
+function enforce(){
+  var c=cur();
+  var cn=document.getElementById('curNow');
+  if(cn && cn.textContent!==c)cn.textContent=c;
+  var bu=document.getElementById('btnToUSD'),bt=document.getElementById('btnToTZS');
+  if(bu){bu.disabled=false;bu.style.opacity=c==='USD'?.55:1;
+         bu.style.outline=c==='USD'?'3px solid #16a34a':'none';}
+  if(bt){bt.disabled=false;bt.style.opacity=c==='TZS'?.55:1;
+         bt.style.outline=c==='TZS'?'3px solid #16a34a':'none';}
+  var rt=rate(),changed=false;
+  priceEls().forEach(function(el){
+    var base=parseFloat(el.dataset.baseValue);
+    if(!(base>0)||document.activeElement===el)return;
+    var bc=el.dataset.baseCur||c;
+    var want;
+    if(bc===c)want=base;
+    else if(rt>0)want=bc==='TZS'
+      ?Math.round((base/rt)*10000)/10000
+      :Math.round(base*rt);
+    else return;
+    if(parseFloat(el.value)!==want){el.value=want;changed=true;}
+  });
+  if(changed && typeof calculateTotals==='function')calculateTotals();
+}
+setInterval(enforce,600);
+enforce();
+})();
+</script><script>
+/* ===== FIX 17: UNIT PRICE / REMOVE IFANYE KAZI HATA UKIWA USD ===== */
+(function(){
+function cur(){return localStorage.getItem('JG_CURRENCY')||'TZS';}
+function sectionPrices(isGlass){
+  var list=[];
+  if(isGlass){
+    document.querySelectorAll('.glass-row .unitPrice').forEach(function(el){list.push(el);});
+  }else{
+    document.querySelectorAll('.accessory-row').forEach(function(row){
+      var nums=row.querySelectorAll('input[type="number"]');
+      if(nums.length)list.push(nums[nums.length-1]);
+    });
+  }
+  return list;
+}
+document.addEventListener('click',function(e){
+  var head=e.target.closest?e.target.closest('.order-table th,.accessory-head > *'):null;
+  if(!head)return;
+  var txt=(head.textContent||'').trim().toUpperCase();
+  var isGlass=!!head.closest('.order-table');
+  if(txt.indexOf('UNIT PRICE')!==0 && txt!=='REMOVE')return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  var prices=sectionPrices(isGlass);
+  if(txt.indexOf('UNIT PRICE')===0){
+    /* Ficha bei */
+    prices.forEach(function(el){
+      el.dataset.hideValue=el.value;
+      el.dataset.hideBase=el.dataset.baseValue||'';
+      el.dataset.hideBaseCur=el.dataset.baseCur||'';
+      el.value='';
+      delete el.dataset.baseValue;
+      delete el.dataset.baseCur;
+    });
+    head.textContent='REMOVE';
+    head.style.color='#ff5555';
+    head.style.cursor='pointer';
+  }else{
+    /* Rudisha bei */
+    prices.forEach(function(el){
+      if(el.dataset.hideValue!==undefined)el.value=el.dataset.hideValue;
+      if(el.dataset.hideBase){
+        el.dataset.baseValue=el.dataset.hideBase;
+        el.dataset.baseCur=el.dataset.hideBaseCur;
+      }
+      delete el.dataset.hideValue;
+      delete el.dataset.hideBase;
+      delete el.dataset.hideBaseCur;
+    });
+    head.textContent='UNIT PRICE'+(cur()==='USD'?' ($)':'');
+    head.style.color='';
+  }
+  if(typeof calculateTotals==='function')calculateTotals();
+},true);
+})();
+</script><script>
+/* ===== FIX 18: BEI YA CATALOGUE NI TZS, SIYO USD ===== */
+(function(){
+function cur(){return localStorage.getItem('JG_CURRENCY')||'TZS';}
+function rate(){
+  var f=document.getElementById('fixedRateInput');
+  var fv=f?(parseFloat(f.value)||0):0;
+  if(fv>0)return fv;
+  var r=document.getElementById('rateInput');
+  return r?(parseFloat(r.value)||0):0;
+}
+function priceEls(){
+  var list=[];
+  document.querySelectorAll('.glass-row .unitPrice').forEach(function(el){list.push(el);});
+  document.querySelectorAll('.accessory-row').forEach(function(row){
+    var nums=row.querySelectorAll('input[type="number"]');
+    if(nums.length)list.push(nums[nums.length-1]);
+  });
+  return list;
+}
+setInterval(function(){
+  var rt=rate(),changed=false;
+  priceEls().forEach(function(el){
+    var row=el.closest('.glass-row,.accessory-row');
+    var manual=row&&row.dataset.manualPrice==='1';
+    var base=parseFloat(el.dataset.baseValue);
+    if(manual||!(base>1000))return;
+    if(el.dataset.baseCur==='USD'){
+      el.dataset.baseCur='TZS';
+      changed=true;
+    }
+    if(el.dataset.baseCur==='TZS'&&rt>0&&document.activeElement!==el){
+      var want=cur()==='USD'
+        ?Math.round((base/rt)*10000)/10000
+        :base;
+      if(parseFloat(el.value)!==want){el.value=want;changed=true;}
+    }
+  });
+  if(changed&&typeof calculateTotals==='function')calculateTotals();
+},600);
 })();
 </script></body>  
 </html>
