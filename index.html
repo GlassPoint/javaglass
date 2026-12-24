@@ -10074,5 +10074,74 @@ setInterval(function(){
   if(changed&&typeof calculateTotals==='function')calculateTotals();
 },600);
 })();
+</script><script>
+/* ===== FIX 20: MAGAPE + EDIT ZA HOLES/CUTOUT ZISIPOTEKE ===== */
+(function(){
+function tbody(){return document.getElementById('invoiceGlassRows');}
+function capture(){
+  var tb=tbody(); if(!tb||!tb.children.length)return null;
+  var seps=[],extras=[],pos=0;
+  Array.prototype.forEach.call(tb.querySelectorAll('tr'),function(tr){
+    if(tr.classList.contains('sep-row')){
+      seps.push({after:pos,text:tr.querySelector('td').textContent});
+      return;
+    }
+    pos++;
+    var ed=tr.querySelector('td.desc[contenteditable="true"]');
+    if(ed)extras.push(ed.textContent.trim());
+  });
+  return {seps:seps,extras:extras};
+}
+function keyFor(data){
+  var no=(data&&data.invoiceNo)||
+         (typeof currentInvoiceNo!=='undefined'&&currentInvoiceNo)||'';
+  return 'JG_SEP_'+no;
+}
+function save(data){
+  var s=capture(); if(!s)return null;
+  try{localStorage.setItem(keyFor(data),JSON.stringify(s));}catch(e){}
+  return s;
+}
+function restore(state){
+  var tb=tbody(); if(!tb||!state)return;
+  tb.querySelectorAll('.sep-row').forEach(function(r){r.remove();});
+  var rows=Array.prototype.slice.call(tb.querySelectorAll('tr'));
+  var i=0;
+  rows.forEach(function(tr){
+    var ed=tr.querySelector('td.desc[contenteditable="true"]');
+    if(ed){
+      if(state.extras[i]!==undefined)ed.textContent=state.extras[i];
+      i++;
+    }
+  });
+  (state.seps||[]).slice()
+    .sort(function(a,b){return b.after-a.after;})
+    .forEach(function(sp){
+      var anchor=rows[Math.min(sp.after,rows.length)-1]||null;
+      var tr=document.createElement('tr');
+      tr.className='sep-row';
+      tr.innerHTML='<td colspan="'+(anchor?anchor.children.length:9)+
+                   '" contenteditable="true"></td>';
+      tr.querySelector('td').textContent=sp.text||'';
+      if(anchor)anchor.after(tr);
+      else if(rows[0])rows[0].before(tr);
+      else tb.appendChild(tr);
+    });
+}
+document.addEventListener('input',function(e){
+  var paper=document.getElementById('invoicePaper');
+  if(paper&&paper.contains(e.target))save(null);
+});
+var _render=window.renderInvoice;
+window.renderInvoice=function(data){
+  var state=save(data);
+  if(!state||(!state.seps.length&&!state.extras.length)){
+    try{state=JSON.parse(localStorage.getItem(keyFor(data)))||state;}
+    catch(e){}
+  }
+  _render(data);
+  setTimeout(function(){restore(state);},1600);
+};
+})();
 </script></body>  
 </html>
